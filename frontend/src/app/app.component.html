@@ -1,0 +1,37 @@
+<div class="anuncio">ENVÍOS A TODO EL PERÚ &nbsp; ✦ &nbsp; Envío gratis a partir de S/ 149</div>
+<header>
+  <a class="marca" routerLink="/inicio">DECANLY</a>
+  <nav>
+    <a routerLink="/inicio" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }"
+      >Inicio</a
+    >
+    <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
+    <a routerLink="/promociones" routerLinkActive="activo">Promociones</a>
+    <a routerLink="/cuenta" routerLinkActive="activo">Cuenta</a>
+    <a routerLink="/admin" routerLinkActive="activo">Administración</a>
+  </nav>
+  <a routerLink="/carrito" class="cesta" [attr.aria-label]="'Carrito (' + carro.unidades + ')'">
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.65"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 3h3l3.1 12.1a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L22 7H6" />
+      <circle cx="10" cy="20.5" r="1" />
+      <circle cx="18" cy="20.5" r="1" /></svg
+    ><span>{{ carro.unidades }}</span>
+  </a>
+</header>
+<main><router-outlet /></main>
+<dialog (close)="lateral = false" #panel aria-label="Carrito de compras">
+  @if (lateral) {
+    <app-carrito [lateral]="true" (cerrar)="panel.close()" />
+  }
+</dialog>
+<footer>DECANLY &nbsp; ✦ &nbsp; Perfumes en decants de 5 ml</footer>

@@ -15,15 +15,17 @@ public class DetallePedido {
     // La venta conserva sus datos aunque después se edite o elimine el perfume.
     private Long productoId;
     private String nombre;
+    @Column(length=80) private String pack;
     private int cantidad;
     @Column(precision=10, scale=2)
     private BigDecimal precio;
 
-    public DetallePedido(Producto producto, int cantidad) {
+    public DetallePedido(Producto producto, int cantidad, BigDecimal precio, String pack) {
         this.productoId = producto.getId();
         this.nombre = producto.getNombre();
         this.cantidad = cantidad;
-        this.precio = producto.getPrecioFinal();
+        this.precio = precio;
+        this.pack = pack;
     }
 
     public BigDecimal getSubtotal() {

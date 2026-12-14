@@ -1,0 +1,14 @@
+.modulos {
+  justify-content: flex-start;
+  margin: 20px 0;
+  gap: 6px;
+}
+.modulos a {
+  background: var(--ice);
+  padding: 10px;
+  border-radius: 7px;
+}
+.modulos .actual {
+  background: var(--ink);
+  color: white;
+}

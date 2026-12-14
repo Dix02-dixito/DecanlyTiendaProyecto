@@ -1,0 +1,29 @@
+@if (cargando) {
+  <p role="status">Consultando sesión…</p>
+} @else if (nombre) {
+  <section class="panel login">
+    <small>Mi cuenta</small>
+    <h1>{{ nombre }}</h1>
+    <p>Sesión de administrador</p>
+    <a class="comprar" routerLink="/admin">Abrir administración</a>
+    <button class="texto" (click)="salir()">Cerrar sesión</button>
+  </section>
+} @else {
+  <form class="panel login" (ngSubmit)="entrar()">
+    <small>MI CUENTA · ADMINISTRACIÓN</small>
+    <h2>Iniciar sesión</h2>
+    <label
+      >Usuario<input required name="usuario" autocomplete="username" [(ngModel)]="usuario"
+    /></label>
+    <label
+      >Contraseña<input
+        type="password"
+        required
+        name="clave"
+        autocomplete="current-password"
+        [(ngModel)]="clave"
+    /></label>
+    <button [disabled]="ocupado">Entrar</button>
+  </form>
+}
+<p role="status">{{ mensaje }}</p>

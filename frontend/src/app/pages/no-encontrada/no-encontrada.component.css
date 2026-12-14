@@ -1,0 +1,8 @@
+:host {
+  display: block;
+  text-align: center;
+  margin: 12vh auto;
+}
+a {
+  text-decoration: underline;
+}

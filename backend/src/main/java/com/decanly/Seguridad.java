@@ -26,9 +26,10 @@ class Seguridad {
             .csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(a -> a
+                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/pedidos").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/productos", "/api/categorias",
-                    "/api/etiquetas", "/api/promociones", "/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/productos", "/api/productos/*", "/api/categorias",
+                    "/api/packs", "/api/etiquetas", "/api/promociones", "/actuator/health").permitAll()
                 .anyRequest().hasRole("ADMIN"))
             .exceptionHandling(e -> e.authenticationEntryPoint((q,r,x) -> r.setStatus(401)))
             .formLogin(f -> f.loginProcessingUrl("/api/login")

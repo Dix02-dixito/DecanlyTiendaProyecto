@@ -1,0 +1,11 @@
+<div class="fila">
+  <h1>Administración</h1>
+  <button class="light" (click)="salir()">Cerrar sesión</button>
+</div>
+<nav class="modulos">
+  <a routerLink="perfumes" routerLinkActive="actual">Perfumes</a>
+  <a routerLink="promociones" routerLinkActive="actual">Promociones</a>
+  <a routerLink="pedidos" routerLinkActive="actual">Pedidos</a>
+</nav>
+<p role="status">{{ mensaje }}</p>
+<router-outlet />

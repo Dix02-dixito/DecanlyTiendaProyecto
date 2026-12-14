@@ -1,0 +1,21 @@
+.trio small {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+.packs span {
+  display: block;
+}
+.packs p {
+  flex: 1;
+}
+.packs .texto {
+  margin: auto auto 0;
+  text-decoration: none;
+  font-weight: 550;
+  color: #111;
+}
+.packs .texto:hover {
+  text-decoration: underline;
+}

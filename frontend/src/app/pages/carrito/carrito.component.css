@@ -1,0 +1,65 @@
+.carrito h2 {
+  font-size: 32px;
+}
+.carrito form {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.carrito p,
+.linea {
+  font-size: 13px;
+}
+.linea {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.linea small {
+  display: block;
+  margin: 4px 0;
+  color: #ba2026;
+}
+.linea p {
+  margin: 5px 0;
+}
+.mini {
+  aspect-ratio: 1;
+  background: var(--ice);
+  overflow: hidden;
+  border-radius: 10px;
+}
+.mini img:only-child {
+  width: 100%;
+}
+.cantidad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cantidad button {
+  padding: 5px 10px;
+  font-size: 17px;
+  background: var(--ice);
+  color: var(--ink);
+}
+.carrito .comprar {
+  background: #116441;
+}
+.carrito {
+  max-width: 600px;
+  margin: 32px auto;
+  padding: 24px;
+}
+.lateral {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .carrito {
+    padding: 16px;
+  }
+}

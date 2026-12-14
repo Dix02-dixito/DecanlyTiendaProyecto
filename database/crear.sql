@@ -97,11 +97,15 @@ CREATE TABLE IF NOT EXISTS `promocion` (
 CREATE TABLE IF NOT EXISTS `pedido` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `estado` enum('ENTREGADO','ENVIADO','REGISTRADO') DEFAULT NULL,
+  `cliente` varchar(100) DEFAULT NULL,
+  `telefono` varchar(20) DEFAULT NULL,
+  `direccion` varchar(240) DEFAULT NULL,
   `fecha` datetime(6) DEFAULT NULL,
   `total` decimal(20,2) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE IF NOT EXISTS `detalle_pedido` (
+  `pack` varchar(80) DEFAULT NULL,
   `id` bigint NOT NULL AUTO_INCREMENT,
   `cantidad` int NOT NULL,
   `nombre` varchar(255) DEFAULT NULL,

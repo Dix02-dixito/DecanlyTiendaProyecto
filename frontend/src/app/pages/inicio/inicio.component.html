@@ -1,0 +1,114 @@
+@if (tienda.error) {
+  <p role="alert">
+    No se pudo cargar la tienda. <button (click)="tienda.actualizar()">Reintentar</button>
+  </p>
+} @else if (tienda.cargando) {
+  <p role="status">Cargando…</p>
+} @else {
+  <section class="showcase" aria-label="Fragancias destacadas">
+    <div class="carousel-viewport" #rail>
+      <div class="carousel-track">
+        @for (b of banners; track b.marca) {
+          <article class="banner-slide">
+            <button class="banner-link" routerLink="/catalogo" [queryParams]="{ marca: b.marca }">
+              <img class="banner-image" [src]="b.imagen" alt="" />
+              <span class="banner-caption"
+                ><span>{{ b.marca }}</span
+                ><strong>{{ b.titulo }}</strong>
+                <span class="banner-cta">Descubrir fragancias →</span></span
+              >
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+    <div class="pasos">
+      @for (b of banners; track b.marca) {
+        <button
+          [attr.aria-label]="b.marca"
+          (click)="rail.scrollTo({ left: $index * rail.clientWidth, behavior: 'smooth' })"
+        >
+          ●
+        </button>
+      }
+    </div>
+  </section>
+  <section class="brand-carousel section">
+    <div class="brand-caption"><span>EL UNIVERSO DE TUS FAVORITOS</span></div>
+    <div class="brand-rail">
+      @for (m of marcas; track m) {
+        <a routerLink="/catalogo" [queryParams]="{ marca: m }">{{ m }}</a>
+      }
+    </div>
+  </section>
+  <section class="bloque">
+    <small>Encuentra tu nueva obsesión</small>
+    <div class="fila">
+      <h2>Destacados</h2>
+      <div class="acciones">
+        <a routerLink="/catalogo">Ver todos →</a>
+        <button aria-label="Anterior" (click)="mover(-1)" [disabled]="destacados.length <= 4">
+          ‹
+        </button>
+        <button aria-label="Siguiente" (click)="mover(1)" [disabled]="destacados.length <= 4">
+          ›
+        </button>
+      </div>
+    </div>
+    <div class="grid destacados">
+      @for (p of seleccion; track p.id) {
+        <app-tarjeta [producto]="p" />
+      }
+    </div>
+  </section>
+  @if (nuevos.length) {
+    <section class="bloque">
+      <small>Lo nuevo de Decanly</small>
+      <div class="fila">
+        <h2>Nuevos ingresos</h2>
+        <a class="ver" routerLink="/catalogo">Ver todo →</a>
+      </div>
+      <div class="nuevos">
+        @let principal = nuevos[0];
+        <button class="estrella" [routerLink]="['/catalogo', principal.id]">
+          <div class="escena">
+            <img [src]="principal.ficha.imagen" [alt]="principal.nombre" /><i></i>
+          </div>
+          <div class="leyenda">
+            <small>{{ principal.ficha.marca }}</small>
+            <h3>{{ principal.nombre }}</h3>
+            {{ principal.ficha.descripcion }}
+          </div>
+        </button>
+        @for (p of nuevos; track p.id) {
+          <button class="ingreso" [routerLink]="['/catalogo', p.id]">
+            <div class="foto"><img loading="lazy" [src]="p.ficha.imagen" [alt]="p.nombre" /></div>
+            <small>{{ p.ficha.marca }}</small>
+            <h3>{{ p.nombre }}</h3>
+            Desde <b>{{ p.precioFinal | currency: 'PEN' : 'S/ ' }}</b>
+          </button>
+        }
+      </div>
+    </section>
+  }
+  <section class="bloque">
+    <small>Sigue tu intuición</small>
+    <h2>¿A qué quieres oler hoy?</h2>
+    <div class="grid familias">
+      @for (a of aromas; track a) {
+        <a routerLink="/catalogo" [queryParams]="{ aroma: a }"
+          ><h3>{{ a }}</h3>
+          DESCUBRIR &nbsp; →</a
+        >
+      }
+    </div>
+  </section>
+  <section class="campana">
+    <small>Promoción en packs</small>
+    <h2>Disfruta <em>10%</em> de descuento</h2>
+    <p>En packs de perfumes seleccionados.</p>
+    <a routerLink="/promociones">Ver promociones &nbsp; →</a>
+    <img loading="lazy" src="/perfume-16.svg" alt="" />
+  </section>
+  <app-promociones [inicio]="true" />
+}

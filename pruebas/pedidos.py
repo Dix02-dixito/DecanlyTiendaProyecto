@@ -33,19 +33,25 @@ with sync_playwright() as pw:
 
     cliente = browser.new_page()
     cliente.set_default_timeout(6000)
+    cliente.context.route('https://wa.me/**', lambda route: route.abort())
     cliente.goto('http://localhost:4200/catalogo')
+    cliente.fill('[type=search]', nombre)
     ficha = cliente.locator('article').filter(has_text=nombre)
     expect(ficha).to_contain_text('15.00')
-    ficha.get_by_text('Añadir +').click()
-    cliente.get_by_text('Mi bolsa (1)').click()
-    cliente.get_by_text('+', exact=True).click()
-    expect(cliente.locator('.panel')).to_contain_text('30.00')
+    ficha.locator('.comprar').click()
+    cliente.get_by_label('Aumentar cantidad').click()
+    expect(cliente.locator('.carrito')).to_contain_text('30.00')
+    cliente.fill('[name=cliente]', 'Cliente de prueba')
+    cliente.fill('[name=telefono]', '900000000')
+    cliente.fill('[name=direccion]', 'Dirección de prueba 123')
     with cliente.expect_response('**/api/pedidos') as respuesta:
-        cliente.get_by_text('Pagar',exact=True).click()
+        cliente.get_by_text('Pagar por WhatsApp',exact=True).click()
     assert respuesta.value.status == 201, respuesta.value.status
     pedido = respuesta.value.json()
     assert pedido['total']==30 and pedido['detalles'][0]['cantidad']==2
-    expect(cliente.get_by_text('Mi bolsa (0)')).to_be_visible()
+    expect(cliente.locator('.carrito .linea')).to_have_count(0)
+    expect(cliente.locator('.carrito')).to_contain_text('registrado')
+    assert pedido['cliente']=='Cliente de prueba'
     assert cliente.request.get('http://localhost:4200/api/pedidos').status==401
     modulo('Perfumes')
     fila = admin.locator('.row').filter(has_text=nombre)

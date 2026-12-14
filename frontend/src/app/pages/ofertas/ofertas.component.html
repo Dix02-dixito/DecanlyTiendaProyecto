@@ -1,0 +1,56 @@
+@if (promo; as d) {
+  <form class="panel" #f="ngForm" (ngSubmit)="guardarPromo(d)">
+    <h3>{{ d.id ? 'Editar promoción' : 'Nueva promoción' }}</h3>
+    <label>Nombre<input name="nombre" required maxlength="80" [(ngModel)]="d.nombre" /></label>
+    <label
+      >Perfume<select name="productoId" required [(ngModel)]="d.productoId">
+        @for (p of productos; track p.id) {
+          <option [ngValue]="p.id" [disabled]="!!p.promocion && p.promocion.id !== d.id">
+            {{ p.nombre }}
+          </option>
+        }
+      </select></label
+    >
+    <label
+      >Descuento (%)<input
+        name="porcentaje"
+        type="number"
+        required
+        min="1"
+        max="99"
+        [(ngModel)]="d.porcentaje"
+    /></label>
+    <button [disabled]="ocupado || f.invalid || !d.productoId">Guardar</button>
+    <button type="button" class="light" (click)="promo = undefined">Cancelar</button>
+  </form>
+} @else {
+  <button
+    (click)="promo = { nombre: '', porcentaje: 10, productoId: 0 }"
+    [disabled]="!productos.length"
+  >
+    Nueva promoción
+  </button>
+  @for (p of promociones; track p.id) {
+    <div class="fila row">
+      <strong>{{ p.nombre }} · {{ p.porcentaje }}%</strong><span>{{ nombre(p.productoId) }}</span>
+      <div>
+        <button
+          (click)="
+            promo = {
+              id: p.id,
+              nombre: p.nombre,
+              porcentaje: p.porcentaje,
+              productoId: p.productoId,
+            }
+          "
+        >
+          Editar
+        </button>
+        <button class="light" [disabled]="ocupado" (click)="quitarPromo(p)">Eliminar</button>
+      </div>
+    </div>
+  } @empty {
+    <p>No hay promociones activas.</p>
+  }
+}
+<p role="status">{{ mensaje }}</p>

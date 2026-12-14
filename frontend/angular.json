@@ -1,7 +1,29 @@
 {
- "version":1,"cli":{"analytics":false},
- "projects":{"tienda":{"projectType":"application","root":"","sourceRoot":"src",
- "architect":{
- "build":{"builder":"@angular/build:application","options":{"browser":"src/main.ts","index":"src/index.html","tsConfig":"tsconfig.json","polyfills":["zone.js"],"styles":["src/styles.css"],"assets":[{"glob":"**/*","input":"public"}],"outputPath":"dist/tienda"}},
- "serve":{"builder":"@angular/build:dev-server","options":{"buildTarget":"tienda:build"}}
- }}}}
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "tienda": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "polyfills": ["zone.js"],
+            "styles": ["src/styles.css"],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "outputPath": "dist/tienda"
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "tienda:build", "proxyConfig": "proxy.json" }
+        }
+      }
+    }
+  }
+}

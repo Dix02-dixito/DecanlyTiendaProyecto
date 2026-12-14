@@ -1,0 +1,49 @@
+@if (listo) {
+  <form class="panel" [formGroup]="productoForm" (ngSubmit)="guardar()">
+    <h3>{{ id ? 'Editar producto' : 'Nuevo producto' }}</h3>
+    <label>Nombre<input required maxlength="80" name="nombre" formControlName="nombre" /></label>
+    <label>Marca<input maxlength="80" name="marca" formControlName="marca" /></label>
+    <label
+      >Descripción<input required maxlength="255" name="descripcion" formControlName="descripcion"
+    /></label>
+    <label
+      >Imagen (URL HTTPS o archivo local)<input
+        required
+        maxlength="255"
+        name="imagen"
+        formControlName="imagen"
+    /></label>
+    <label
+      >Precio en soles<input
+        required
+        type="number"
+        min="0.01"
+        step=".01"
+        name="precio"
+        formControlName="precio"
+    /></label>
+    <label
+      >Stock<input required type="number" min="0" step="1" name="stock" formControlName="stock"
+    /></label>
+    <label
+      >Categoría<select name="categoria" formControlName="categoriaId">
+        @for (c of categorias; track c.id) {
+          <option [ngValue]="c.id">{{ c.nombre }}</option>
+        }
+      </select></label
+    >
+    @for (e of etiquetas; track e.id) {
+      <label
+        ><input
+          type="checkbox"
+          [checked]="productoForm.controls.etiquetaIds.value.includes(e.id)"
+          (change)="marcar(e.id)"
+        />
+        {{ e.nombre }}</label
+      >
+    }
+    <button [disabled]="productoForm.invalid || ocupado">Guardar</button>
+    <button class="light" type="button" routerLink="/admin/perfumes">Cancelar</button>
+  </form>
+}
+<p role="status">{{ mensaje }}</p>

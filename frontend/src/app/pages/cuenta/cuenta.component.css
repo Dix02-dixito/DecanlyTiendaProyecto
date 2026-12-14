@@ -1,0 +1,8 @@
+.login {
+  max-width: 420px;
+  margin: 7vh auto;
+  padding: 32px;
+}
+.login button {
+  width: 100%;
+}

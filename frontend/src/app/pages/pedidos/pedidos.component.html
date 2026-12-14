@@ -1,0 +1,39 @@
+@for (p of pedidos; track p.id) {
+  <section class="row">
+    <div class="fila">
+      <h3>Pedido #{{ p.id }}</h3>
+      <span>{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+      <strong>Total S/ {{ p.total.toFixed(2) }}</strong>
+    </div>
+    @if (p.cliente) {
+      <p>
+        <strong>{{ p.cliente }}</strong> · {{ p.telefono }} · {{ p.direccion }}
+      </p>
+    }
+    @for (d of p.detalles; track $index) {
+      <p>
+        @if (d.pack) {
+          <b>{{ d.pack }} · </b>
+        }
+        {{ d.nombre }} · {{ d.cantidad }} × S/ {{ d.precio.toFixed(2) }} = S/
+        {{ d.subtotal.toFixed(2) }}
+      </p>
+    }
+    <div class="fila">
+      <select
+        aria-label="Estado del pedido"
+        [disabled]="ocupado"
+        [ngModel]="p.estado"
+        (ngModelChange)="estado(p, $event)"
+      >
+        <option value="REGISTRADO">Registrado</option>
+        <option value="ENVIADO">Enviado</option>
+        <option value="ENTREGADO">Entregado</option>
+      </select>
+      <button class="light" [disabled]="ocupado" (click)="quitarPedido(p)">Eliminar</button>
+    </div>
+  </section>
+} @empty {
+  <p>Los pedidos aparecerán aquí al pagar desde la bolsa.</p>
+}
+<p role="status">{{ mensaje }}</p>

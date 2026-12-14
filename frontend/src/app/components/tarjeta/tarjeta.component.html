@@ -1,0 +1,25 @@
+<article>
+  <button class="foto" [routerLink]="['/catalogo', p.id]" queryParamsHandling="preserve">
+    <img loading="lazy" [src]="p.ficha.imagen" [alt]="p.nombre" />
+    @if (p.promocion) {
+      <div>
+        <small>{{ p.promocion.nombre }} −{{ p.promocion.porcentaje }}%</small>
+      </div>
+    }
+  </button>
+  <small>{{ p.ficha.marca }}</small>
+  <h3>{{ p.nombre }}</h3>
+  <div>
+    @if (p.promocion) {
+      <del>{{ p.precio | currency: 'PEN' : 'S/ ' }}</del>
+    }
+    <b>{{ p.precioFinal | currency: 'PEN' : 'S/ ' }}</b> · 5 ml
+  </div>
+  <button
+    class="comprar"
+    [disabled]="!carro.disponible(perfume(p))"
+    (click)="carro.agregar(perfume(p))"
+  >
+    {{ carro.disponible(perfume(p)) ? '+ Añadir al carrito' : 'Sin stock' }}
+  </button>
+</article>
