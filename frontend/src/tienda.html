@@ -1,0 +1,34 @@
+<section class="hero">
+ <div><small>DECANLY &nbsp; / &nbsp; PERFUMERÍA</small>
+ <h1>Tu próxima<br><em>fragancia.</em></h1>
+ <p>Explora nuestra colección de decants de 5 ml.</p></div>
+ <img src="/coleccion.svg" alt="Colección de perfumes">
+</section>
+<div class="fila"><h2>Colección</h2>
+<button (click)="abierta=!abierta">Mi bolsa ({{bolsa.size}})</button></div>
+@if(abierta){
+ <section class="panel">
+ @for(item of bolsa; track item[0].id){
+  <div class="fila"><strong>{{item[0].nombre}}</strong>
+   <div><button (click)="cambiar(item[0],-1)">−</button> {{item[1]}}
+   <button [disabled]="item[1]>=item[0].stock" (click)="cambiar(item[0],1)">+</button></div></div>
+ } @empty {Tu bolsa está vacía.}
+ <p>Total estimado · {{total|currency:'PEN':'S/ '}}</p>
+ </section>
+}
+<div class="fila filtros"><div>
+ <button [class.sel]="!categoria" (click)="categoria=0">Todos</button>
+ @for(c of categorias; track c.id){<button [class.sel]="categoria===c.id" (click)="categoria=c.id">{{c.nombre}}</button>}
+ </div><input type="search" aria-label="Buscar fragancia" placeholder="Buscar fragancia…" [(ngModel)]="texto"></div>
+<div class="grid">
+ @for(p of visibles; track p.id){
+ <article>
+  <div class="foto"><img [src]="p.ficha.imagen" [alt]="p.nombre">
+  <div>@for(e of p.etiquetas; track e.id){<small>{{e.nombre}}</small>}</div></div>
+  <small>{{p.categoria.nombre}} · 5 ML</small>
+  <h3>{{p.nombre}}</h3><p>{{p.ficha.descripcion}}</p>
+  <div class="fila"><strong>{{p.precio|currency:'PEN':'S/ '}}</strong>
+  <button [disabled]="(bolsa.get(p)||0)>=p.stock" (click)="cambiar(p,1)">{{p.stock?'Añadir +':'Agotado'}}</button></div>
+ </article>
+ } @empty {<p>{{error?'No se pudo cargar el catálogo.':'Sin resultados.'}}</p>}
+</div>

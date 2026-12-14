@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fffcf7;color:#27271e;font:16px Arial,sans-serif}
+main,header{width:min(1150px,92%);margin:auto;padding-bottom:35px}
+header,.fila,nav,.filtros div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:23px 0}
+nav{gap:22px;font-size:14px}
+a{text-decoration:none;color:inherit}
+.activo{border-bottom:2px solid #a24629}
+.marca{font:bold 36px Georgia;letter-spacing:-2px}
+.marca span,em{color:#9f401e}
+.hero{background:#f2e5d6;border-radius:24px;overflow:hidden;display:flex;justify-content:space-between;align-items:center}
+.hero div{padding:4% 0 3% 6%}
+.hero img{width:46%;align-self:end}
+h1,h2,h3{font:normal 40px Georgia;margin:14px 0}
+h1{font-size:clamp(47px,6vw,84px);line-height:.96;letter-spacing:-.045em}
+h2{margin:34px 0 23px}
+h3{font-size:26px;margin:7px 0}
+p{color:#635c54;line-height:1.5}
+small{font-size:11px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase}
+button,input,select{border:1px solid #dcd5c9;border-radius:10px;padding:12px 16px;font:inherit;background:white;color:inherit}
+button{font:bold 14px Arial;cursor:pointer;background:#27271e;color:white;border:none;border-radius:24px}
+button:disabled{opacity:.5;cursor:default}
+.filtros button,.light{background:#ede6dc;color:#30271e}
+button:hover,.filtros .sel,.filtros button:hover{background:#943f22;color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:26px 0}
+article{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+article p{margin:2px 0 16px;font-size:14px;flex:1}
+.foto{position:relative;margin-bottom:18px}
+.foto img{display:block;width:100%;aspect-ratio: .9;object-fit:cover;border-radius:18px}
+.foto div{position:absolute;top:14px;left:12px}
+.foto small{background:#fffaf1;padding:6px;border-radius:5px;font-size:9px;margin-right:4px}
+.panel,.row{background:white;border:1px solid #e1d9cb;border-radius:15px;margin:18px 0;padding:20px}
+.row img{width:55px;border-radius:6px}
+form{max-width:580px}
+form.login{max-width:420px;margin:8vh auto}
+label{display:block;margin:16px 0}
+label input:not([type=checkbox]),select{width:100%;margin-top:6px}
+button+button{margin-left:5px}
+[role=status]{text-align:center;color:#913618}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{display:block}.hero img{display:block;width:75%;margin:auto}.hero div{padding:25px}.filtros div{gap:5px}.filtros button{padding:9px;font-size:12px;margin:0}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.marca{font-size:28px}nav{gap:10px;font-size:13px}h2{font-size:28px}.fila{gap:8px}.hero img{width:90%}}
