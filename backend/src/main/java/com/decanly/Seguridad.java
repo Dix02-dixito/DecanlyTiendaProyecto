@@ -28,7 +28,7 @@ class Seguridad {
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.POST, "/api/pedidos").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/productos", "/api/categorias",
-                    "/api/etiquetas", "/api/promociones", "/actuator/health").permitAll()
+                    "/api/packs", "/api/etiquetas", "/api/promociones", "/actuator/health").permitAll()
                 .anyRequest().hasRole("ADMIN"))
             .exceptionHandling(e -> e.authenticationEntryPoint((q,r,x) -> r.setStatus(401)))
             .formLogin(f -> f.loginProcessingUrl("/api/login")

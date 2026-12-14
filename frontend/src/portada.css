@@ -6,7 +6,7 @@
   --ice: #f6f6f4;
   --line: #e2e3e1;
   --muted: #72777b;
-  --sans: "DM Sans", Arial, sans-serif;
+  --sans: "DM Sans Variable", Arial, sans-serif;
 }
 .showcase {
   max-width: 1600px;
@@ -96,15 +96,4 @@
   letter-spacing: 2px;
   color: #858a88;
 }
-.brand-rail {
-  display: flex;
-  gap: 24px;
-  align-items: center;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.brand-rail::-webkit-scrollbar,
-.product-rail::-webkit-scrollbar {
-  display: none;
-}
+.brand-rail {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;text-align:center;font:clamp(15px,1.9vw,26px) Georgia}

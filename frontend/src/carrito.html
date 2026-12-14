@@ -1,0 +1,42 @@
+<button class="cesta" (click)="abrir()" [attr.aria-label]="'Carrito ('+unidades+')'">
+ <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2 3h3l3.1 12.1a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 1.9-1.4L22 7H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/>
+ </svg><span>{{unidades}}</span>
+</button>
+<dialog #panel class="carrito" aria-label="Carrito de compras">
+ <div class="fila"><h2>Tu carrito</h2><button class="light" aria-label="Cerrar carrito" (click)="panel.close()">✕</button></div>
+ @for(i of items;track i.articulo.clave){
+  @let a=i.articulo;
+  <div class="linea">
+   <div class="mini">
+    @for(p of a.productos;track p.id){<img [src]="p.ficha.imagen" [alt]="p.nombre">}
+   </div>
+   <div><b>{{a.nombre}}</b>
+    @if(a.ocasion){<small>Pack −10%</small>@for(p of a.productos;track p.id){<div>{{p.nombre}}</div>}}
+    <p>{{a.productos.length}} × 5 ml · {{a.precio|currency:'PEN':'S/ '}}</p>
+    <div class="cantidad">
+     <button aria-label="Disminuir cantidad" [disabled]="pagando || i.cantidad===1" (click)="cambiar(a,-1)">−</button>
+     <b>{{i.cantidad}}</b>
+     <button aria-label="Aumentar cantidad" [disabled]="pagando || !disponible(a)" (click)="cambiar(a,1)">+</button>
+    </div>
+   </div>
+   <div><b>{{a.precio*i.cantidad|currency:'PEN':'S/ '}}</b>
+    <button class="texto" [disabled]="pagando" (click)="cambiar(a,-i.cantidad)">Quitar</button></div>
+  </div>
+ } @empty { @if(!enlace){<p>Tu carrito está vacío.</p>} }
+ @if(items.length){
+  <div class="fila"><button class="texto" [disabled]="pagando" (click)="vaciar()">Vaciar carrito</button>
+   <strong>Total {{total|currency:'PEN':'S/ '}}</strong></div>
+  <form (ngSubmit)="pagar()" #f="ngForm">
+   <h3>Datos de entrega</h3>
+   <label>Nombre completo<input name="cliente" autocomplete="name" required maxlength="100" [(ngModel)]="datos.cliente"></label>
+   <label>Número de teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="20" [(ngModel)]="datos.telefono"></label>
+   <label>Dirección de entrega<input name="direccion" autocomplete="street-address" required maxlength="240" [(ngModel)]="datos.direccion"></label>
+   <p>Registraremos tu pedido y abriremos WhatsApp con tus datos. El pago se coordina por chat.</p>
+   <button class="comprar" [disabled]="pagando||f.invalid">{{pagando?'Registrando…':'Pagar por WhatsApp'}}</button>
+  </form>
+ }
+ <p role="status">{{aviso}}</p>
+ @if(enlace){<a class="comprar" [href]="enlace" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>}
+ <button class="texto" (click)="panel.close()">Seguir comprando →</button>
+</dialog>

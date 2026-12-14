@@ -4,10 +4,12 @@ import { firstValueFrom } from 'rxjs';
 
 export interface Opcion { id:number; nombre:string }
 export interface Promocion { id?:number; nombre:string; porcentaje:number; productoId:number }
-export interface Linea { productoId:number; cantidad:number; precio:number }
-export interface Pedido {
+export interface Pack { nombre:string; ocasion:string; perfumes:string[] }
+export interface Cliente { cliente:string; telefono:string; direccion:string }
+export interface Linea { ids:number[]; pack?:string; cantidad:number; precio:number }
+export interface Pedido extends Cliente {
   id:number; fecha:string; estado:string; total:number;
-  detalles:(Linea & {nombre:string; subtotal:number})[];
+  detalles:{productoId:number; nombre:string; pack?:string; cantidad:number; precio:number; subtotal:number}[];
 }
 export interface Producto extends Opcion {
   precioFinal:number; promocion:Promocion|null;
@@ -36,7 +38,8 @@ export class Api {
   }
   eliminarPromo(id:number) { return firstValueFrom(this.http.delete('/api/promociones/'+id)); }
   pedidos() { return firstValueFrom(this.http.get<Pedido[]>('/api/pedidos')); }
-  pagar(detalles:Linea[]) { return firstValueFrom(this.http.post<Pedido>('/api/pedidos',{detalles})); }
+  packs() { return firstValueFrom(this.http.get<Pack[]>('/api/packs')); }
+  pagar(datos:Cliente,detalles:Linea[]) { return firstValueFrom(this.http.post<Pedido>('/api/pedidos',{...datos,detalles})); }
   estado(id:number,estado:string) { return firstValueFrom(this.http.put('/api/pedidos/'+id,{estado})); }
   eliminarPedido(id:number) { return firstValueFrom(this.http.delete('/api/pedidos/'+id)); }
   csrf() { return firstValueFrom(this.http.get('/api/csrf')); }

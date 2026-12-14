@@ -17,28 +17,70 @@ public class PedidoService {
     private final PedidoRepository pedidos;
     private final ProductoRepository productos;
 
-    public record Linea(@NotNull Long productoId, @Positive int cantidad,
-                        @NotNull BigDecimal precio) {}
-    public record Carrito(@NotEmpty @Size(max=100) List<@NotNull @Valid Linea> detalles) {}
+    public record Linea(@NotEmpty @Size(max=3) List<@NotNull @Positive Long> ids,
+                        @Size(max=80) String pack, @Positive int cantidad,
+                        @NotNull @Positive BigDecimal precio) {}
+    public record Carrito(@NotBlank @Size(max=100) String cliente,
+                          @NotBlank @Pattern(regexp="[+]?[0-9]{7,15}") String telefono,
+                          @NotBlank @Size(max=240) String direccion,
+                          @NotEmpty @Size(max=100) List<@NotNull @Valid Linea> detalles) {}
 
     @Transactional(readOnly=true)
     public List<Pedido> listar() { return pedidos.listarConDetalles(); }
 
     public Pedido registrar(Carrito carrito) {
         Pedido pedido = new Pedido();
-        Set<Long> vistos = new HashSet<>();
-        // Bloquear siempre en el mismo orden evita vender dos veces la última unidad.
-        var lineas = carrito.detalles().stream().sorted(Comparator.comparing(Linea::productoId)).toList();
-        for (Linea linea : lineas) {
-            if (!vistos.add(linea.productoId())) throw new ResponseStatusException(BAD_REQUEST);
-            Producto p = productos.bloquear(linea.productoId())
-                .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-            if (p.getStock() < linea.cantidad() || p.getPrecioFinal().compareTo(linea.precio()) != 0)
-                throw new ResponseStatusException(CONFLICT);
-            pedido.agregar(p, linea.cantidad());
-            p.setStock(p.getStock() - linea.cantidad());
+        pedido.setCliente(carrito.cliente().trim());
+        pedido.setTelefono(carrito.telefono());
+        pedido.setDireccion(carrito.direccion().trim());
+
+        // Un perfume puede aparecer solo y también dentro de un pack.
+        Map<Long, Producto> inventario = new HashMap<>();
+        carrito.detalles().stream().flatMap(l -> l.ids().stream()).distinct().sorted()
+            .forEach(id -> inventario.put(id, productos.bloquear(id)
+                .orElseThrow(() -> new ResponseStatusException(CONFLICT))));
+
+        for (Linea linea : carrito.detalles()) {
+            List<Producto> seleccion = linea.ids().stream().map(inventario::get).toList();
+            if (linea.pack() == null) {
+                if (seleccion.size() != 1) throw new ResponseStatusException(BAD_REQUEST);
+                Producto p = seleccion.get(0);
+                verificarPrecio(linea, p.getPrecioFinal());
+                agregar(pedido, p, linea, p.getPrecioFinal());
+            } else {
+                agregarPack(pedido, linea, seleccion);
+            }
         }
         return pedidos.saveAndFlush(pedido);
+    }
+
+    private void agregarPack(Pedido pedido, Linea linea, List<Producto> seleccion) {
+        Pack pack = Pack.TODOS.stream().filter(p -> p.nombre().equals(linea.pack()))
+            .findFirst().orElseThrow(() -> new ResponseStatusException(BAD_REQUEST));
+        if (!pack.perfumes().equals(seleccion.stream().map(Producto::getNombre).toList()))
+            throw new ResponseStatusException(CONFLICT);
+
+        // Redondear el total acumulado evita perder céntimos al repartir el descuento.
+        BigDecimal base = BigDecimal.ZERO;
+        BigDecimal anterior = BigDecimal.ZERO;
+        for (Producto p : seleccion) {
+            base = base.add(p.getPrecio());
+            BigDecimal neto = base.multiply(new BigDecimal("0.90"))
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+            agregar(pedido, p, linea, neto.subtract(anterior));
+            anterior = neto;
+        }
+        verificarPrecio(linea, anterior);
+    }
+
+    private void verificarPrecio(Linea linea, BigDecimal precio) {
+        if (precio.compareTo(linea.precio()) != 0) throw new ResponseStatusException(CONFLICT);
+    }
+
+    private void agregar(Pedido pedido, Producto p, Linea linea, BigDecimal precio) {
+        if (p.getStock() < linea.cantidad()) throw new ResponseStatusException(CONFLICT);
+        p.setStock(p.getStock() - linea.cantidad());
+        pedido.agregar(p, linea.cantidad(), precio, linea.pack());
     }
 
     public void actualizar(Long id, Pedido.Estado estado) {

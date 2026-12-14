@@ -1,98 +1,92 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
-import { Router, provideRouter,RouterLink,RouterOutlet,RouterLinkActive } from '@angular/router';
+import { ActivatedRoute,provideRouter,RouterLink,RouterOutlet,RouterLinkActive,withInMemoryScrolling } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe,NgTemplateOutlet } from '@angular/common';
 import { Api,Producto,Opcion } from './api';
 import { Admin } from './admin';
+import { Carrito,Articulo,armarPacks,perfume } from './carrito';
 
-@Component({
-  selector:'app-root',imports:[RouterLink,RouterOutlet,RouterLinkActive],
-  template:`<div class="anuncio">ENVÍOS A TODO EL PERÚ &nbsp; ✦ &nbsp; Envío gratis a partir de S/ 149</div><header><a class="marca" routerLink="/">DECANLY</a>
-    <nav><a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{exact:true}">Inicio</a><a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
-    <a routerLink="/admin" routerLinkActive="activo">Administración</a></nav></header>
-    <main><router-outlet/></main>`
-})
+@Component({selector:'app-root',imports:[RouterOutlet],template:'<router-outlet/>'})
 class App {}
 
-@Component({imports:[FormsModule,CurrencyPipe],templateUrl:'tienda.html'})
+@Component({imports:[FormsModule,CurrencyPipe,NgTemplateOutlet,RouterLink,RouterLinkActive,Carrito],templateUrl:'tienda.html'})
 class Tienda {
-  api=inject(Api);
+  private api=inject(Api);
+  private ruta=inject(ActivatedRoute).snapshot;
+  @ViewChild(Carrito) carrito!:Carrito;
+  inicio=this.ruta.routeConfig?.path==='';
+  catalogo=this.ruta.routeConfig?.path==='catalogo';
   productos:Producto[]=[];
   categorias:Opcion[]=[];
+  packs:Articulo[]=[];
+  destacados:Producto[]=[];
+  nuevos:Producto[]=[];
+  marcas:string[]=[];
+  detalle?:Producto;
   categoria=0;
+  marca=this.ruta.queryParamMap.get('marca')||'';
+  aroma=this.ruta.queryParamMap.get('aroma')||'';
   texto='';
+  pagina=1;
+  posicion=0;
   error=false;
-  inicio=inject(Router).url.split('?')[0]==='/';
+  cargando=true;
+  perfume=perfume;
+  aromas=['Verano','Invierno','Dulce','Amaderado'];
   banners=[
     {marca:'Valentino',titulo:'Una noche en Roma',imagen:'/perfume-08.svg'},
     {marca:'Xerjoff',titulo:'Un viaje al Mediterráneo',imagen:'/perfume-32.svg'},
     {marca:'Jean Paul Gaultier',titulo:'El aroma del atardecer',imagen:'/perfume-34.svg'}
   ];
-  marca='';
-  detalle?:Producto;
-  get marcas(){
-    return [...new Set(this.productos.filter(p=>p.ficha.marca)
-      .map(p=>p.ficha.marca))];
-  }
-  elegir(marca:string){
-    this.marca=marca;
-    this.categoria=0;
-    this.texto='';
-    document.getElementById('coleccion')?.scrollIntoView();
-  }
-  bolsa=new Map<Producto,number>();
-  recordar(){
-    sessionStorage.setItem('bolsa',JSON.stringify([...this.bolsa].map(([p,n])=>[p.id,n])));
-  }
-  abierta=false;
   async ngOnInit(){
-    try { [this.productos,this.categorias]=await Promise.all([this.api.listar(),this.api.categorias()]);
-      const guardado=new Map<number,number>(JSON.parse(sessionStorage.getItem('bolsa')||'[]'));
-      for(const p of this.productos){
-        const n=Math.min(p.stock,guardado.get(p.id)||0);
-        if(n>0) this.bolsa.set(p,n);
-      }
-    }
-    catch { this.error=true; }
+    try {
+      const [productos,categorias,packs]=await Promise.all([this.api.listar(),this.api.categorias(),this.api.packs()]);
+      this.productos=productos;
+      this.categorias=categorias;
+      this.packs=armarPacks(packs,productos);
+      this.marcas=[...new Set(productos.map(p=>p.ficha.marca).filter(Boolean))].slice(0,5);
+      const etiquetados=(tag:string)=>productos.filter(p=>p.etiquetas.some(e=>e.nombre===tag));
+      this.destacados=etiquetados('Favorito');
+      if(this.destacados.length<4) this.destacados=productos;
+      this.nuevos=etiquetados('Nuevo').slice(0,4);
+      if(this.nuevos.length<4) this.nuevos=productos.slice(0,4);
+      this.carrito.restaurar([...productos.map(perfume),...this.packs]);
+    } catch { this.error=true; }
+    finally {this.cargando=false;}
+  }
+  get seleccion(){
+    return [...this.destacados.slice(this.posicion),...this.destacados.slice(0,this.posicion)].slice(0,4);
+  }
+  mover(n:number){
+    this.posicion=(this.posicion+n+this.destacados.length)%this.destacados.length;
   }
   get visibles(){
+    const familias:Record<string,string[]>={Verano:['Frescos'],Invierno:['Dulces','Amaderados'],
+      Dulce:['Dulces'],Amaderado:['Amaderados']};
     return this.productos.filter(p=>(!this.categoria || p.categoria.id===this.categoria)
       && (!this.marca || this.marca===p.ficha.marca)
+      && (!this.aroma || familias[this.aroma]?.includes(p.categoria.nombre))
       && (p.nombre+' '+p.ficha.marca).toLowerCase().includes(this.texto.trim().toLowerCase()));
   }
-  cambiar(p:Producto,delta:number){
-    if(this.pagando) return;
-    this.aviso='';
-    const cantidad=(this.bolsa.get(p)||0)+delta;
-    if(cantidad<1) this.bolsa.delete(p);
-    else if(cantidad<=p.stock) this.bolsa.set(p,cantidad);
-    this.recordar();
+  get paginas(){return Math.ceil(this.visibles.length/12);}
+  filtrar(id:number){
+    this.categoria=id;
+    this.aroma=this.marca='';
+    if(!id) this.texto='';
+    this.pagina=1;
   }
-  pagando=false;
-  aviso='';
-  async pagar(){
-    if(this.pagando || !this.bolsa.size) return;
-    this.pagando=true;
-    this.aviso='';
-    const detalles=[...this.bolsa].map(([p,cantidad])=>({
-      productoId:p.id,cantidad,precio:p.precioFinal
-    }));
-    try {
-      await this.api.csrf();
-      const pedido=await this.api.pagar(detalles);
-      for(const [p,n] of this.bolsa) p.stock-=n;
-      this.bolsa.clear();
-      this.recordar();
-      this.aviso='Pedido #'+pedido.id+' registrado por S/ '+pedido.total.toFixed(2)+'.';
-    } catch(e:any){
-      this.aviso=e.status===409 ? 'El precio o el stock cambió. Actualiza la página y revisa la bolsa.'
-        : 'No se pudo confirmar el pedido. Verifica antes de volver a pagar.';
-    } finally { this.pagando=false; }
+  ir(n:number){
+    this.pagina=n;
+    document.getElementById('coleccion')?.scrollIntoView();
   }
-  get total(){ return Array.from(this.bolsa).reduce((s,[p,n])=>s+Math.round(p.precioFinal*100)*n,0)/100; }
+  agregar(a:Articulo,comprar=false){
+    this.carrito.cambiar(a,1);
+    this.carrito.abrir(comprar);
+  }
 }
 bootstrapApplication(App,{providers:[provideHttpClient(),provideRouter([
-  {path:'',component:Tienda},{path:'catalogo',component:Tienda},{path:'admin',component:Admin},{path:'**',redirectTo:''}
-])]});
+  {path:'',component:Tienda},{path:'catalogo',component:Tienda},{path:'promociones',component:Tienda},
+  {path:'admin',component:Admin},{path:'**',redirectTo:''}
+],withInMemoryScrolling({scrollPositionRestoration:'top'}))]});

@@ -1,3 +1,4 @@
+<header><a class="marca" href="/">DECANLY</a><a href="/">← Volver a la tienda</a></header><main>
 @if(!dentro){
  <form class="panel login" (ngSubmit)="entrar()">
   <small>DECANLY / ADMINISTRACIÓN</small><h2>Iniciar sesión</h2>
@@ -42,8 +43,9 @@
    <section class="row">
     <div class="fila"><h3>Pedido #{{p.id}}</h3><span>{{p.fecha|date:'dd/MM/yyyy HH:mm'}}</span>
      <strong>Total S/ {{p.total.toFixed(2)}}</strong></div>
-    @for(d of p.detalles;track d.productoId){
-     <p>{{d.nombre}} · {{d.cantidad}} × S/ {{d.precio.toFixed(2)}} = S/ {{d.subtotal.toFixed(2)}}</p>
+    @if(p.cliente){<p><strong>{{p.cliente}}</strong> · {{p.telefono}} · {{p.direccion}}</p>}
+    @for(d of p.detalles;track $index){
+     <p>@if(d.pack){<b>{{d.pack}} · </b>}{{d.nombre}} · {{d.cantidad}} × S/ {{d.precio.toFixed(2)}} = S/ {{d.subtotal.toFixed(2)}}</p>
     }
     <div class="fila">
      <select aria-label="Estado del pedido" [disabled]="ocupado" [ngModel]="p.estado" (ngModelChange)="estado(p,$event)">
@@ -83,3 +85,4 @@
   }
  }
 }
+</main>

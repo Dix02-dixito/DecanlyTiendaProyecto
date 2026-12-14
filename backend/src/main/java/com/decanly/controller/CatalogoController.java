@@ -2,6 +2,7 @@ package com.decanly.controller;
 
 import com.decanly.entity.*;
 import com.decanly.service.CatalogoService;
+import com.decanly.service.Pack;
 import com.decanly.service.CatalogoService.Datos;
 import java.util.List;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CatalogoController {
     private final CatalogoService servicio;
+    @GetMapping("/packs") public List<Pack> packs() { return Pack.TODOS; }
     @GetMapping("/productos") public List<Producto> listar() { return servicio.listar(); }
     @GetMapping("/categorias") public List<Categoria> categorias() { return servicio.categorias(); }
     @GetMapping("/etiquetas") public List<Etiqueta> etiquetas() { return servicio.etiquetas(); }

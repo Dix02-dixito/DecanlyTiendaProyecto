@@ -1,3 +1,4 @@
+@import "@fontsource-variable/dm-sans/index.css";
 @import './portada.css';
 *{box-sizing:border-box}
 body{margin:0;background:white;color:var(--ink);font:15px var(--sans)}
@@ -26,15 +27,13 @@ button:hover,.filtros .sel,.filtros button:hover{background:#343737;color:white}
 .banner-link:hover img{transform:scale(1.045)}
 .banner-caption{background:linear-gradient(transparent,#000c)}
 .pasos{display:none}
-.brand-rail button,.pasos button{background:white;color:#222;font:22px Georgia;white-space:nowrap;scroll-snap-align:start}
-.brand-rail button:hover{color:#816127}
-.brand-rail{scrollbar-width:thin}
+.pasos button{background:white;color:#222;font:22px Georgia;white-space:nowrap;scroll-snap-align:start}
+.brand-rail a:hover{color:#816127}
 #coleccion{padding:35px 18px}
 .filtros{margin:18px 0}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 20px;margin:26px 0}
 .grid article{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .grid article p{margin:10px 0 0;font-size:13px}
-.grid article h3{flex:1}
 .foto,.foto:hover{position:relative;margin-bottom:18px;padding:0;background:var(--ice);color:var(--ink)}
 .foto img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}
 .foto div{position:absolute;top:14px;left:12px}
@@ -84,3 +83,108 @@ header{justify-content:center;padding:15px 0}
 .modulos button{margin:0;padding:11px}
 .oferta{background:#f7ecd5;padding:6px;color:#68420e;border-radius:5px}
 .panel .fila{padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* Navegación y portada */
+header nav{margin-left:auto;margin-right:18px}
+button{font-family:var(--sans)}
+button+button{margin-left:0}
+header{padding:17px 18px}
+.cesta,.cesta:hover{position:relative;background:none;color:var(--ink);padding:6px 10px 0 2px}
+.cesta span{position:absolute;right:0;top:-2px;background:#111;color:white;border-radius:16px;min-width:18px;padding:2px;font-size:10px}
+.bloque,.campana{margin:clamp(40px,6vw,80px) 18px}
+.bloque h2,.campana h2{font-size:clamp(30px,3.7vw,48px);line-height:1.08;font-weight:550;letter-spacing:-.055em}
+.bloque small,.grid article>small{color:#656976;font-weight:550}
+.acciones,.paginacion{display:flex;gap:10px;align-items:center}
+.acciones a,.ver{font-size:14px;border-bottom:1px solid #bcbcbc;padding:8px 0;margin-right:8px}
+.acciones button{background:white;color:black;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;padding:0;font:24px Arial}
+.acciones button:hover{background:var(--ice)}
+.paginacion{justify-content:center;margin:30px auto;font-size:14px}
+.grid article{text-align:center;font-size:14px}
+.grid article h3,.ingreso h3{font-size:clamp(19px,1.8vw,25px);font-weight:550;margin:3px 0 6px;line-height:1.1}
+.grid article h3{flex:1}
+.foto,.trio,.ingreso .foto{position:relative;aspect-ratio: .94;border-radius:22px;background:#f0f0ee;overflow:hidden;margin-bottom:12px}
+.foto img{height:100%;padding:6%;transition:transform .3s}
+.foto:hover img,.ingreso:hover img{transform:scale(1.06)}
+.grid .foto small,.trio small,.campana small{background:#ba2026;color:white;display:inline-block;padding:5px 9px;font-size:10px;font-weight:750;border-radius:6px;letter-spacing:.3px}
+.comprar{display:block;margin:14px auto 0;width:100%;font:750 12px var(--sans);text-transform:uppercase;letter-spacing:.03em;color:white;background:#111;padding:14px 4px;border-radius:5px;text-align:center}
+del{color:#6a6b70}
+.nuevos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}
+.nuevos button,.nuevos button:hover{padding:0;text-align:left;background:white;color:var(--ink);font-weight:400}
+.estrella{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;border:1px solid var(--line);overflow:hidden;border-radius:14px}
+.escena{position:relative;width:100%;flex:1;background:linear-gradient(155deg,#c2c3c1,#efeeeb 42%,#b3b1a9 78%,#dfded9 78%,#efeeec 83%,#bebdb7 83%)}
+.escena img{position:absolute;width:86%;height:91%;top:0;left:2%;object-fit:contain;filter:drop-shadow(12px 18px 9px #15151544)}
+.escena i{position:absolute;bottom:21%;right:17%;height:32%;width:6%;border-radius:5px;box-shadow:2px 9px 10px #1113;background:linear-gradient(#222,#111 24%,transparent 24%),linear-gradient(90deg,#8889,white,#fff3,#ccc7,#5558);border:1px solid #777}
+.leyenda{padding:5%;color:var(--blue);width:100%}
+.leyenda h3{font-size:clamp(26px,3vw,44px);color:var(--ink);margin-bottom:8px}
+.familias a{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:.84;display:flex;flex-direction:column;justify-content:end;color:white;padding:7%;border-radius:12px;font-weight:700;font-size:11px;letter-spacing:1px}
+.familias a:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 48%,#0009),url('/aromas.png') 0 center/400% 100%;transition:transform .3s}
+.familias a:nth-child(2):before{background-position:center,33.333% center}
+.familias a:nth-child(3):before{background-position:center,66.667% center}
+.familias a:nth-child(4):before{background-position:center,right center}
+.familias a:hover:before{transform:scale(1.04)}
+.familias h3{font-size:23px;margin-bottom:8px}
+.campana{color:white;background:radial-gradient(ellipse at 80% 100%,#3d637b,#101c29 26%,#090d12 56%);position:relative;isolation:isolate;overflow:hidden;padding:4%;border-radius:16px}
+.campana img{position:absolute;right:4%;top:0;height:100%;max-width:36%;object-fit:contain;z-index:-1;filter:drop-shadow(-6px 5px 25px #7294bf66)}
+.campana em{font-style:normal;color:#ffda92}
+.campana h2,.campana p{max-width:68%}
+.campana p{color:white;margin:0 0 20px}
+.campana a{display:inline-block;background:#edcb88;color:black;padding:12px 18px;border-radius:7px;font-weight:650;font-size:14px}
+.trio,.mini{display:flex;align-items:center;justify-content:center}
+.trio img,.mini img{width:62%;margin:0 -17%;flex-shrink:0;object-fit:contain}
+.trio img:nth-child(2),.mini img:nth-child(2){z-index:1;transform:scale(1.13)}
+.trio small{position:absolute;top:10px;left:10px;z-index:2}
+.packs span{display:block}
+.packs p{flex:1}
+
+/* Carrito */
+body:has(dialog[open]){overflow:hidden}
+.carrito{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(460px,100%);max-width:100%;border:none;border-radius:0;padding:24px;overscroll-behavior:contain}
+.carrito h2{font-size:32px}
+.carrito form{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.carrito p,.linea{font-size:13px}
+.linea{display:grid;grid-template-columns:24% minmax(0,1fr) auto;gap:12px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start;overflow-wrap:anywhere}
+.linea small{display:block;margin:4px 0;color:#ba2026}
+.linea p{margin:5px 0}
+.mini{aspect-ratio:1;background:var(--ice);overflow:hidden;border-radius:10px}
+.mini img:only-child{width:100%}
+.cantidad{display:flex;align-items:center;gap:12px}
+.cantidad button{padding:5px 10px;font-size:17px;background:var(--ice);color:var(--ink)}
+.texto,.texto:hover{background:transparent;color:var(--blue);padding:10px 0;font-size:13px;display:block;text-decoration:underline}
+.carrito .comprar{background:#116441}
+@media(max-width:900px){
+ .nuevos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .estrella{grid-row:span 1;display:grid;grid-template-columns:1fr 1fr}
+ .escena{aspect-ratio:1}
+ header nav{gap:14px;margin-right:0}
+ .grid article .foto{width:100%}
+}
+@media(max-width:760px){
+ header{justify-content:space-between;padding:11px 7px}
+ header nav{order:3;flex-basis:100%;justify-content:space-between;gap:4px;font-size:clamp(11px,3.35vw,14px)}
+ .marca{font-size:24px}
+ .brand-rail{font-size:clamp(10px,2.8vw,16px);gap:3px;grid-template-columns:1fr 1fr 1.3fr .7fr 1.1fr}
+ .brand-rail a{overflow-wrap:anywhere}
+ .bloque,.campana{margin:38px 6px}
+ .bloque h2{font-size:clamp(25px,7vw,34px)}
+ .acciones{gap:4px}
+ .acciones button{width:28px;height:28px;font-size:20px}
+ .acciones a,.ver{margin:0 2px;font-size:12px}
+ .grid,.nuevos{gap:22px 10px;margin:14px 0}
+ .grid article,.ingreso{font-size:12px}
+ .grid article h3,.ingreso h3{font-size:17px}
+ .grid article>small,.bloque small{font-size:9px;letter-spacing:.8px}
+ .grid article .comprar{font-size:10px;padding:12px 0}
+ .foto,.trio,.ingreso .foto{border-radius:13px}
+ .leyenda{font-size:12px}
+ .leyenda h3{font-size:22px}
+ .familias a{font-size:9px}
+ .familias h3{font-size:19px}
+ .campana{padding:24px 14px}
+ .campana h2{font-size:26px}
+ .campana img{right:1%}
+ .campana p{font-size:13px}
+ .carrito{padding:16px}
+}
+
+.packs .texto{margin:auto auto 0;text-decoration:none;font-weight:550;color:#111}
+.packs .texto:hover{text-decoration:underline}
