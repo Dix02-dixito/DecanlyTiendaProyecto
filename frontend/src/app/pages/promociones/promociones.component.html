@@ -1,0 +1,58 @@
+@if (tienda.error) {
+  <p role="alert">
+    No se pudo cargar la tienda. <button (click)="tienda.actualizar()">Reintentar</button>
+  </p>
+} @else if (tienda.cargando) {
+  <p role="status">Cargando…</p>
+} @else {
+  <section class="bloque">
+    <small>Más aromas. Más posibilidades.</small>
+    <div class="fila">
+      @if (inicio) {
+        <h2>Juntos, mucho mejor.</h2>
+        <a class="ver" routerLink="/promociones">Ver los packs →</a>
+      } @else {
+        <h1>Promociones</h1>
+      }
+    </div>
+    @if (!inicio) {
+      <p>
+        Tres decants de 5 ml por pack con 10% de descuento sobre el precio regular. No acumulable
+        con otras ofertas.
+      </p>
+    }
+    <div class="grid packs">
+      @for (a of tienda.packs; track a.clave) {
+        <article>
+          <div class="trio">
+            @for (p of a.productos; track p.id) {
+              <img loading="lazy" [src]="p.ficha.imagen" [alt]="p.nombre" />
+            }
+            <small>Pack −10%</small>
+          </div>
+          <small>{{ a.ocasion }}</small>
+          <h3>{{ a.nombre }}</h3>
+          @if (!inicio) {
+            <p>
+              @for (p of a.productos; track p.id) {
+                <span>{{ p.nombre }}</span>
+              }
+            </p>
+          }
+          <div>
+            <del>{{ a.original | currency: 'PEN' : 'S/ ' }}</del>
+            <b>{{ a.precio | currency: 'PEN' : 'S/ ' }}</b>
+          </div>
+          <button class="comprar" [disabled]="!carro.disponible(a)" (click)="carro.agregar(a)">
+            {{ carro.disponible(a) ? '+ Añadir al carrito' : 'Sin stock' }}
+          </button>
+          <button class="texto" [disabled]="!carro.disponible(a)" (click)="carro.agregar(a, true)">
+            Comprar ahora →
+          </button>
+        </article>
+      } @empty {
+        <p>Por ahora no hay packs disponibles.</p>
+      }
+    </div>
+  </section>
+}

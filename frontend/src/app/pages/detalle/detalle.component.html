@@ -1,0 +1,21 @@
+<a class="ver" routerLink="/catalogo" queryParamsHandling="preserve">← Volver al catálogo</a>
+@if (producto; as p) {
+  <section class="detalle">
+    <img [src]="p.ficha.imagen" [alt]="p.nombre" />
+    <div>
+      <small>{{ p.categoria.nombre }} · Decant 5 ml</small>
+      <h3>{{ p.nombre }}</h3>
+      <p>{{ p.ficha.descripcion }}</p>
+      <strong>{{ p.precioFinal | currency: 'PEN' : 'S/ ' }}</strong>
+      <button
+        class="comprar"
+        [disabled]="!carro.disponible(perfume(p))"
+        (click)="carro.agregar(perfume(p))"
+      >
+        Añadir al carrito
+      </button>
+    </div>
+  </section>
+} @else {
+  <p role="status">{{ mensaje }}</p>
+}

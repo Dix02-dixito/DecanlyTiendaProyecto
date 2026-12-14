@@ -1,0 +1,19 @@
+#coleccion {
+  padding: 35px 18px;
+}
+.filtros {
+  margin: 18px 0;
+}
+.paginacion {
+  justify-content: center;
+  margin: 30px auto;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  #coleccion {
+    padding: 24px 6px;
+  }
+  .filtros input {
+    width: 100%;
+  }
+}

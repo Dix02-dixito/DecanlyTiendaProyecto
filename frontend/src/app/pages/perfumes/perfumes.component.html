@@ -1,0 +1,12 @@
+<button routerLink="nuevo">Nuevo producto</button>
+@for (p of productos; track p.id) {
+  <div class="fila row">
+    <img [src]="p.ficha.imagen" alt="" /><strong>{{ p.nombre }}</strong>
+    <span>S/ {{ p.precio.toFixed(2) }} · Stock {{ p.stock }}</span>
+    <div>
+      <button [routerLink]="['editar', p.id]">Editar</button>
+      <button class="light" [disabled]="ocupado" (click)="borrar(p)">Eliminar</button>
+    </div>
+  </div>
+}
+<p role="status">{{ mensaje }}</p>

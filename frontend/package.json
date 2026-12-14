@@ -2,7 +2,7 @@
  "name": "decanly",
  "private": true,
  "scripts": {
-  "start": "ng serve --proxy-config proxy.json",
+  "start": "ng serve",
   "build": "ng build"
  },
  "dependencies": {

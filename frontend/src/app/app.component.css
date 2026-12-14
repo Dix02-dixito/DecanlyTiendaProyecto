@@ -1,0 +1,82 @@
+.anuncio,
+footer {
+  text-align: center;
+  background: #111212;
+  color: #fff9eb;
+  padding: 11px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+header {
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.activo {
+  border-bottom: 2px solid var(--gold);
+}
+.marca {
+  font: bold 30px Georgia;
+  letter-spacing: 5px;
+}
+header nav {
+  margin-left: auto;
+  margin-right: 18px;
+}
+.cesta,
+.cesta:hover {
+  position: relative;
+  background: none;
+  color: var(--ink);
+  padding: 6px 10px 0 2px;
+}
+.cesta span {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  background: #111;
+  color: white;
+  border-radius: 16px;
+  min-width: 18px;
+  padding: 2px;
+  font-size: 10px;
+}
+dialog {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  width: min(460px, 100%);
+  max-width: 100%;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  header nav {
+    gap: 14px;
+    margin-right: 0;
+  }
+}
+@media (max-width: 760px) {
+  .anuncio {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+  }
+  header {
+    justify-content: space-between;
+    padding: 11px 7px;
+  }
+  header nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: clamp(10px, 3vw, 14px);
+  }
+  .marca {
+    font-size: 24px;
+  }
+}
+main {
+  min-height: 65vh;
+}

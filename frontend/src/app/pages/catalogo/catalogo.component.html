@@ -1,0 +1,47 @@
+@if (tienda.error) {
+  <p role="alert">
+    No se pudo cargar la tienda. <button (click)="tienda.actualizar()">Reintentar</button>
+  </p>
+} @else if (tienda.cargando) {
+  <p role="status">Cargando…</p>
+} @else {
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  <section id="coleccion">
+    <small>La colección Decanly</small>
+    <h1>Catálogo</h1>
+    <div class="fila filtros">
+      <div>
+        <button [class.sel]="!categoria && !marca && !aroma" (click)="filtrar(0)">Todos</button>
+        @for (c of categorias; track c.id) {
+          <button [class.sel]="categoria === c.id" (click)="filtrar(c.id)">{{ c.nombre }}</button>
+        }
+      </div>
+      <input
+        type="search"
+        aria-label="Buscar fragancia"
+        placeholder="Buscar perfume o marca…"
+        [ngModel]="texto"
+        (ngModelChange)="buscar($event)"
+      />
+    </div>
+    @if (marca || aroma) {
+      <button class="light" (click)="filtrar(0)">{{ marca || aroma }} ×</button>
+    }
+    <div class="grid catalogo">
+      @for (p of visibles.slice((pagina - 1) * 12, pagina * 12); track p.id) {
+        <app-tarjeta [producto]="p" />
+      } @empty {
+        <p>Sin resultados.</p>
+      }
+    </div>
+    @if (paginas > 1) {
+      <nav class="paginacion" aria-label="Páginas del catálogo">
+        <button [disabled]="pagina === 1" (click)="ir(pagina - 1)">← Anterior</button>
+        {{ pagina }} de {{ paginas }}
+        <button [disabled]="pagina === paginas" (click)="ir(pagina + 1)">Siguiente →</button>
+      </nav>
+    }
+  </section>
+}

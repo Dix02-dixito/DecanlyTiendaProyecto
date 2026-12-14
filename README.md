@@ -28,14 +28,34 @@ Usa JDK 17 o 21, Maven 3.9, Spring Tools para Eclipse con Lombok, Node 22.12+ o 
 
 Como en el ejemplo, entity contiene las entidades, repository las interfaces JpaRepository y service la lógica transaccional con inyección por constructor. controller expone las rutas REST. Pedido.agregar sincroniza ambos extremos de la relación OneToMany con DetallePedido. PedidoService guarda con saveAndFlush y PedidoRepository carga detalles con JOIN FETCH. Los precios y nombres de la venta se conservan aunque cambie la ficha. En MySQL se usa IDENTITY para los identificadores, por lo que Hibernate no agrupa esos INSERT en lotes.
 
+## Angular y navegación
+
+En `frontend/src/app`, `app.config.ts` registra `provideRouter(routes)` y `provideHttpClient()`. El menú de `app.component.html` usa `routerLink` y `routerLinkActive`. Angular cambia la página dentro de `router-outlet` sin recargar el documento. Cada carpeta de `pages` contiene un componente standalone con su propio TypeScript, HTML y CSS. Los modelos están en `models` y las llamadas HTTP en `services`.
+
+| Ruta en `app.routes.ts` | Componente | Función |
+|---|---|---|
+| `/inicio` | InicioComponent | Marcas, destacados y nuevos ingresos |
+| `/catalogo` | CatalogoComponent | Filtros y paginación por URL, por ejemplo `/catalogo?pagina=2` |
+| `/catalogo/:id` | DetalleComponent | Lee el identificador con `ActivatedRoute.paramMap` y consulta la ficha |
+| `/promociones` | PromocionesComponent | Packs de perfumes con descuento |
+| `/cuenta` | CuentaComponent | Inicio y cierre de sesión del administrador |
+| `/carrito` | CarritoComponent | Cantidades, datos de entrega y registro del pedido |
+
+La raíz redirige a `/inicio`. El catálogo lee `marca`, `aroma`, `categoria`, `q` y `pagina` desde `queryParamMap` para conservar la búsqueda al volver de una ficha. Una ruta desconocida muestra la página 404.
+
+El panel carga las rutas hijas de `pages/admin/admin.routes.ts` en su propio `router-outlet`. Para probarlas, abre `/admin/perfumes`, pulsa **Nuevo producto** o edita una fila. Las rutas `/admin/perfumes/nuevo` y `/admin/perfumes/editar/:id` comparten el formulario. También existen `/admin/promociones` y `/admin/pedidos`. Si falta la sesión, el guard redirige a `/cuenta` y conserva el destino en `volver`. Los clientes pueden comprar sin crear una cuenta.
+
 ## Recorrido de una petición
 
-Admin (admin.ts) toma los datos de ngModel. Api (api.ts) envía JSON con HttpClient. CatalogoController valida el objeto Datos. CatalogoService busca las referencias existentes y guarda el producto dentro de una transacción. Los repositorios Spring Data JPA ejecutan las operaciones sobre MySQL. Al volver, Angular solicita la lista actualizada. El catálogo usa una consulta JPQL con EntityGraph para traer las relaciones antes de cerrar la transacción.
+Al editar un perfume, `FormularioComponent` lee el parámetro `id`, consulta el producto y rellena un formulario reactivo creado con `FormBuilder`. Al guardar, valida los campos y obtiene los datos con `getRawValue()`. `ProductoService` usa `HttpClient` y devuelve observables para consultar, crear, modificar y eliminar perfumes. En desarrollo, `angular.json` configura `proxy.json` para reenviar las solicitudes de `/api` del puerto 4200 a Spring Boot en el 8080.
+
+CatalogoController valida el objeto Datos. CatalogoService busca las referencias existentes y guarda el producto dentro de una transacción. Los repositorios Spring Data JPA ejecutan las operaciones sobre MySQL. Al volver, Angular solicita la lista actualizada. El catálogo usa una consulta JPQL con EntityGraph para traer las relaciones antes de cerrar la transacción.
 
 | Método | Ruta | Uso |
 |---|---|---|
 | GET | /api/packs | Composición de los packs |
 | GET | /api/productos | Catálogo público |
+| GET | /api/productos/{id} | Ficha de un perfume, devuelve 404 si no existe |
 | GET | /api/categorias y /api/etiquetas | Opciones del catálogo y del formulario |
 | POST | /api/productos | Crear, devuelve 201 |
 | PUT | /api/productos/{id} | Actualizar, devuelve 200 |
@@ -71,6 +91,7 @@ python -m playwright install chromium
 python pruebas/crud.py
 python pruebas/pedidos.py
 python pruebas/catalogo.py
+python pruebas/rutas.py
 ```
 
 Usa una base de desarrollo con al menos un producto disponible. La prueba añade a la bolsa, inicia sesión, crea un producto temporal, lo edita, lo elimina y sale. Puedes definir CHROMIUM con la ruta de un navegador instalado.
@@ -78,3 +99,5 @@ Usa una base de desarrollo con al menos un producto disponible. La prueba añade
 La segunda prueba crea un perfume y una promoción, compra dos unidades como visitante, verifica el descuento y comprueba el estado del pedido y la reposición del stock. Al terminar elimina los registros de prueba.
 
 La tercera prueba requiere los productos de ejemplo con stock y precios iniciales. Comprueba ambas cuadrículas, un pedido mixto, el descuento, la reposición del inventario y el contenido del enlace. Las pruebas de compra interceptan WhatsApp para evitar envíos reales.
+
+La cuarta prueba verifica la navegación sin recargas, los filtros, el historial, las fichas por identificador, la persistencia del carrito, el acceso a una ruta protegida después de iniciar sesión y las páginas inexistentes.

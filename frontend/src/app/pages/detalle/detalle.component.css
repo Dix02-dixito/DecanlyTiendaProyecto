@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  margin: 35px auto;
+  max-width: 850px;
+}
+.detalle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  margin: 30px auto;
+}
+.detalle img {
+  width: 100%;
+  background: var(--ice);
+  border-radius: 20px;
+}
+.detalle h3 {
+  font-size: 34px;
+}
+@media (max-width: 650px) {
+  .detalle {
+    grid-template-columns: 1fr;
+  }
+  .detalle img {
+    height: 35vh;
+    object-fit: contain;
+  }
+}

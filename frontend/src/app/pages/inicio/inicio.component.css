@@ -1,0 +1,404 @@
+.showcase {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 18px 18px 0;
+  background: #fff;
+}
+.carousel-viewport {
+  position: relative;
+  aspect-ratio: 1149 / 490;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.carousel-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.banner-slide {
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.banner-link {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.banner-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.banner-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 76px 24px 26px;
+  background: linear-gradient(transparent, #0000009c);
+  color: #fff;
+}
+.banner-caption > span:first-child {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.9px;
+}
+.banner-caption strong {
+  font-family: var(--sans);
+  font-size: clamp(24px, 2.25vw, 35px);
+  font-weight: 600;
+  line-height: 1.05;
+  min-height: 2.1em;
+  letter-spacing: -1.3px;
+  display: block;
+  margin: 8px 0 15px;
+}
+.banner-cta {
+  display: inline-block;
+  border-bottom: 1px solid #fff9;
+  font-size: 12px;
+  padding-bottom: 3px;
+}
+/* Marcas */
+.brand-carousel.section {
+  padding-top: 22px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #eeeeeb;
+}
+.brand-caption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 12px;
+}
+.brand-caption > span {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #858a88;
+}
+.brand-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  font: clamp(15px, 1.9vw, 26px) Georgia;
+}
+.banner-link {
+  background: radial-gradient(ellipse at 48% 46%, #eeacb5, #8b3247 62%, #291521);
+  border-radius: 0;
+  text-align: left;
+  padding: 0;
+}
+.banner-slide:nth-child(2) .banner-link {
+  background: radial-gradient(ellipse at 48% 46%, #aee2eb, #297687 62%, #0d314c);
+}
+.banner-slide:nth-child(3) .banner-link {
+  background: radial-gradient(ellipse at 48% 46%, #ffdf93, #ba622d 62%, #4b2410);
+}
+.banner-image {
+  object-fit: contain;
+  height: 74%;
+  position: absolute;
+  top: 1%;
+  filter: drop-shadow(6px 13px 12px #0004);
+  transition: transform 0.35s;
+}
+.banner-link:hover img {
+  transform: scale(1.045);
+}
+.banner-caption {
+  background: linear-gradient(transparent, #000c);
+}
+.pasos {
+  display: none;
+}
+.pasos button {
+  background: white;
+  color: #222;
+  font: 22px Georgia;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+.brand-rail a:hover {
+  color: #816127;
+}
+.acciones button {
+  background: white;
+  color: black;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: 24px Arial;
+}
+.acciones button:hover {
+  background: var(--ice);
+}
+.nuevos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+.nuevos button,
+.nuevos button:hover {
+  padding: 0;
+  text-align: left;
+  background: white;
+  color: var(--ink);
+  font-weight: 400;
+}
+.estrella {
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 14px;
+}
+.escena {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  background: linear-gradient(
+    155deg,
+    #c2c3c1,
+    #efeeeb 42%,
+    #b3b1a9 78%,
+    #dfded9 78%,
+    #efeeec 83%,
+    #bebdb7 83%
+  );
+}
+.escena img {
+  position: absolute;
+  width: 86%;
+  height: 91%;
+  top: 0;
+  left: 2%;
+  object-fit: contain;
+  filter: drop-shadow(12px 18px 9px #15151544);
+}
+.escena i {
+  position: absolute;
+  bottom: 21%;
+  right: 17%;
+  height: 32%;
+  width: 6%;
+  border-radius: 5px;
+  box-shadow: 2px 9px 10px #1113;
+  background:
+    linear-gradient(#222, #111 24%, transparent 24%),
+    linear-gradient(90deg, #8889, white, #fff3, #ccc7, #5558);
+  border: 1px solid #777;
+}
+.leyenda {
+  padding: 5%;
+  color: var(--blue);
+  width: 100%;
+}
+.leyenda h3 {
+  font-size: clamp(26px, 3vw, 44px);
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.familias a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 0.84;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  color: white;
+  padding: 7%;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.familias a:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(transparent 48%, #0009),
+    url('/aromas.png') 0 center/400% 100%;
+  transition: transform 0.3s;
+}
+.familias a:nth-child(2):before {
+  background-position:
+    center,
+    33.333% center;
+}
+.familias a:nth-child(3):before {
+  background-position:
+    center,
+    66.667% center;
+}
+.familias a:nth-child(4):before {
+  background-position:
+    center,
+    right center;
+}
+.familias a:hover:before {
+  transform: scale(1.04);
+}
+.familias h3 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+.campana {
+  color: white;
+  background: radial-gradient(ellipse at 80% 100%, #3d637b, #101c29 26%, #090d12 56%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 4%;
+  border-radius: 16px;
+}
+.campana img {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  height: 100%;
+  max-width: 36%;
+  object-fit: contain;
+  z-index: -1;
+  filter: drop-shadow(-6px 5px 25px #7294bf66);
+}
+.campana em {
+  font-style: normal;
+  color: #ffda92;
+}
+.campana h2,
+.campana p {
+  max-width: 68%;
+}
+.campana p {
+  color: white;
+  margin: 0 0 20px;
+}
+.campana a {
+  display: inline-block;
+  background: #edcb88;
+  color: black;
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-weight: 650;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .carousel-viewport {
+    aspect-ratio: 1.8;
+  }
+  .banner-caption {
+    padding: 42px 12px 15px;
+  }
+  .banner-caption strong {
+    font-size: 21px;
+  }
+  .nuevos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .estrella {
+    grid-row: span 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .escena {
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 700px) {
+  .showcase {
+    padding: 10px 5px 0;
+  }
+  .carousel-viewport {
+    aspect-ratio: 4/5;
+    max-height: 540px;
+    max-width: 100%;
+    margin: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel-track {
+    touch-action: auto;
+  }
+  .banner-slide {
+    flex-basis: 100%;
+    scroll-snap-align: start;
+  }
+  .banner-caption {
+    padding: 70px 24px 25px;
+  }
+  .banner-caption strong {
+    font-size: 29px;
+  }
+  .pasos {
+    display: flex;
+    justify-content: center;
+  }
+  .pasos button {
+    font-size: 13px;
+  }
+  .brand-carousel.section {
+    padding: 12px 0;
+  }
+}
+@media (max-width: 760px) {
+  .brand-rail {
+    font-size: clamp(10px, 2.8vw, 16px);
+    gap: 3px;
+    grid-template-columns: 1fr 1fr 1.3fr 0.7fr 1.1fr;
+  }
+  .brand-rail a {
+    overflow-wrap: anywhere;
+  }
+  .acciones {
+    gap: 4px;
+  }
+  .acciones button {
+    width: 28px;
+    height: 28px;
+    font-size: 20px;
+  }
+  .leyenda {
+    font-size: 12px;
+  }
+  .leyenda h3 {
+    font-size: 22px;
+  }
+  .familias a {
+    font-size: 9px;
+  }
+  .familias h3 {
+    font-size: 19px;
+  }
+  .campana {
+    padding: 24px 14px;
+  }
+  .campana h2 {
+    font-size: 26px;
+  }
+  .campana img {
+    right: 1%;
+  }
+  .campana p {
+    font-size: 13px;
+  }
+}

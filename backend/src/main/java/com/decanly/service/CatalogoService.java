@@ -29,6 +29,11 @@ public class CatalogoService {
 
     public List<Producto> listar() { return productos.catalogo(); }
 
+    @Transactional(readOnly=true)
+    public Producto obtener(Long id) {
+        return productos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     public List<Categoria> categorias() { return categorias.findAll(); }
 
     public List<Etiqueta> etiquetas() { return etiquetas.findAll(); }

@@ -1,0 +1,112 @@
+@if (tienda.error) {
+  <p role="alert">
+    No se pudo cargar la tienda. <button (click)="tienda.actualizar()">Reintentar</button>
+  </p>
+} @else if (tienda.cargando) {
+  <p role="status">Cargando…</p>
+} @else {
+  <section class="carrito" [class.lateral]="lateral">
+    <div class="fila">
+      <h2>Tu carrito</h2>
+      @if (lateral) {
+        <button class="light" aria-label="Cerrar carrito" (click)="continuar()">✕</button>
+      }
+    </div>
+    @for (i of carro.items; track i.articulo.clave) {
+      @let a = i.articulo;
+      <div class="linea">
+        <div class="mini">
+          @for (p of a.productos; track p.id) {
+            <img [src]="p.ficha.imagen" [alt]="p.nombre" />
+          }
+        </div>
+        <div>
+          <b>{{ a.nombre }}</b>
+          @if (a.ocasion) {
+            <small>Pack −10%</small>
+            @for (p of a.productos; track p.id) {
+              <div>{{ p.nombre }}</div>
+            }
+          }
+          <p>{{ a.productos.length }} × 5 ml · {{ a.precio | currency: 'PEN' : 'S/ ' }}</p>
+          <div class="cantidad">
+            <button
+              aria-label="Disminuir cantidad"
+              [disabled]="carro.pagando || i.cantidad === 1"
+              (click)="carro.cambiar(a, -1)"
+            >
+              −
+            </button>
+            <b>{{ i.cantidad }}</b>
+            <button
+              aria-label="Aumentar cantidad"
+              [disabled]="carro.pagando || !carro.disponible(a)"
+              (click)="carro.cambiar(a, 1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <div>
+          <b>{{ a.precio * i.cantidad | currency: 'PEN' : 'S/ ' }}</b>
+          <button class="texto" [disabled]="carro.pagando" (click)="carro.cambiar(a, -i.cantidad)">
+            Quitar
+          </button>
+        </div>
+      </div>
+    } @empty {
+      @if (!carro.enlace) {
+        <p>Tu carrito está vacío.</p>
+      }
+    }
+    @if (carro.items.length) {
+      <div class="fila">
+        <button class="texto" [disabled]="carro.pagando" (click)="carro.vaciar()">
+          Vaciar carrito
+        </button>
+        <strong>Total {{ carro.total | currency: 'PEN' : 'S/ ' }}</strong>
+      </div>
+      <form (ngSubmit)="carro.pagar()" #f="ngForm">
+        <h3>Datos de entrega</h3>
+        <label
+          >Nombre completo<input
+            name="cliente"
+            autocomplete="name"
+            required
+            maxlength="100"
+            [(ngModel)]="carro.datos.cliente"
+        /></label>
+        <label
+          >Número de teléfono<input
+            name="telefono"
+            type="tel"
+            autocomplete="tel"
+            required
+            maxlength="20"
+            [(ngModel)]="carro.datos.telefono"
+        /></label>
+        <label
+          >Dirección de entrega<input
+            name="direccion"
+            autocomplete="street-address"
+            required
+            maxlength="240"
+            [(ngModel)]="carro.datos.direccion"
+        /></label>
+        <p>
+          Registraremos tu pedido y abriremos WhatsApp con tus datos. El pago se coordina por chat.
+        </p>
+        <button class="comprar" [disabled]="carro.pagando || f.invalid">
+          {{ carro.pagando ? 'Registrando…' : 'Pagar por WhatsApp' }}
+        </button>
+      </form>
+    }
+    <p role="status">{{ carro.aviso }}</p>
+    @if (carro.enlace) {
+      <a class="comprar" [href]="carro.enlace" target="_blank" rel="noopener noreferrer"
+        >Abrir WhatsApp</a
+      >
+    }
+    <button class="texto" (click)="continuar()">Seguir comprando →</button>
+  </section>
+}
