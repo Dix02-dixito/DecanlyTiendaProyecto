@@ -1,0 +1,110 @@
+:root {
+  --navy: #111212;
+  --ink: #171919;
+  --blue: #555c60;
+  --gold: #ac8d50;
+  --ice: #f6f6f4;
+  --line: #e2e3e1;
+  --muted: #72777b;
+  --sans: "DM Sans", Arial, sans-serif;
+}
+.showcase {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 18px 18px 0;
+  background: #fff;
+}
+.carousel-viewport {
+  position: relative;
+  aspect-ratio: 1149 / 490;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.carousel-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.banner-slide {
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.banner-link {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.banner-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.banner-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 76px 24px 26px;
+  background: linear-gradient(transparent, #0000009c);
+  color: #fff;
+}
+.banner-caption > span:first-child {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.9px;
+}
+.banner-caption strong {
+  font-family: var(--sans);
+  font-size: clamp(24px, 2.25vw, 35px);
+  font-weight: 600;
+  line-height: 1.05;
+  min-height: 2.1em;
+  letter-spacing: -1.3px;
+  display: block;
+  margin: 8px 0 15px;
+}
+.banner-cta {
+  display: inline-block;
+  border-bottom: 1px solid #fff9;
+  font-size: 12px;
+  padding-bottom: 3px;
+}
+/* Marcas */
+.brand-carousel.section {
+  padding-top: 22px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #eeeeeb;
+}
+.brand-caption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 12px;
+}
+.brand-caption > span {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #858a88;
+}
+.brand-rail {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.brand-rail::-webkit-scrollbar,
+.product-rail::-webkit-scrollbar {
+  display: none;
+}

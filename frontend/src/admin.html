@@ -1,0 +1,39 @@
+@if(!dentro){
+ <form class="panel login" (ngSubmit)="entrar()">
+  <small>DECANLY / ADMINISTRACIÓN</small><h2>Iniciar sesión</h2>
+  <label>Usuario<input required name="usuario" autocomplete="username" [(ngModel)]="usuario"></label>
+  <label>Contraseña<input type="password" required name="clave" autocomplete="current-password" [(ngModel)]="clave"></label>
+  <button>Entrar</button>
+ </form>
+} @else {
+ <div class="fila"><h2>Inventario</h2><button class="light" (click)="salir()">Cerrar sesión</button></div>
+ @if(datos; as d){
+  <form class="panel" #f="ngForm" (ngSubmit)="guardar(d)">
+   <h3>{{id?'Editar producto':'Nuevo producto'}}</h3>
+   <label>Nombre<input required maxlength="80" name="nombre" [(ngModel)]="d.nombre"></label>
+   <label>Marca<input maxlength="80" name="marca" [(ngModel)]="d.marca"></label>
+   <label>Descripción<input required maxlength="255" name="descripcion" [(ngModel)]="d.descripcion"></label>
+   <label>Imagen (URL HTTPS o archivo local)<input required maxlength="255" name="imagen" [(ngModel)]="d.imagen"></label>
+   <label>Precio en soles<input required type="number" min="0.01" step=".01" name="precio" [(ngModel)]="d.precio"></label>
+   <label>Stock<input required type="number" min="0" step="1" name="stock" [(ngModel)]="d.stock"></label>
+   <label>Categoría<select name="categoria" [(ngModel)]="d.categoriaId">
+   @for(c of categorias; track c.id){<option [ngValue]="c.id">{{c.nombre}}</option>}
+   </select></label>
+   @for(e of etiquetas; track e.id){
+    <label><input type="checkbox" [checked]="d.etiquetaIds.includes(e.id)" (change)="marcar(e.id)"> {{e.nombre}}</label>
+   }
+   <button [disabled]="f.invalid||ocupado">Guardar</button>
+   <button class="light" type="button" (click)="datos=undefined">Cancelar</button>
+  </form>
+ } @else {
+  <button (click)="abrir()">Nuevo producto</button>
+  @for(p of productos; track p.id){
+   <div class="fila row"><img [src]="p.ficha.imagen" alt=""><strong>{{p.nombre}}</strong>
+    <span>S/ {{p.precio.toFixed(2)}} · Stock {{p.stock}}</span>
+    <div><button (click)="abrir(p)">Editar</button>
+    <button class="light" [disabled]="ocupado" (click)="borrar(p)">Eliminar</button></div>
+   </div>
+  }
+ }
+}
+<p role="status">{{mensaje}}</p>

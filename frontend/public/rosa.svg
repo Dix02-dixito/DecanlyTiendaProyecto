@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340"><rect width="300" height="340" fill="#f3dcd9"/><defs>
+ <linearGradient id="g2"><stop stop-color="#cc8386"/><stop offset=".12" stop-color="white" stop-opacity=".65"/><stop offset=".23" stop-color="#cc8386" stop-opacity=".44"/><stop offset=".87" stop-color="#cc8386"/><stop offset="1" stop-color="#392615"/></linearGradient>
+ <linearGradient id="c2"><stop stop-color="#181918"/><stop offset=".24" stop-color="#494642"/><stop offset=".76" stop-color="#13120f"/><stop offset="1" stop-color="#393531"/></linearGradient></defs>
+ <ellipse cx="182" cy="296" rx="106" ry="10" fill="#412810" opacity=".15"/>
+ <rect x="130" y="92" width="40" height="32" fill="#b49353"/>
+ <rect x="115" y="42" width="70" height="60" rx="6" fill="url(#c2)"/>
+ <rect x="74" y="115" width="152" height="180" rx="20" fill="url(#g2)" stroke="#fff" stroke-width="3"/>
+ <rect x="82" y="123" width="136" height="158" rx="14" fill="#cc8386" fill-opacity=".4" stroke="#fff" stroke-opacity=".6"/>
+ <rect x="95" y="155" width="110" height="94" fill="#fffaf1"/>
+ <g text-anchor="middle" fill="#25251e"><text x="150" y="191" font-family="serif" font-size="26">decanly</text>
+ <text x="150" y="218" font-family="sans-serif" font-size="10" letter-spacing="3">ROSA</text></g></svg>

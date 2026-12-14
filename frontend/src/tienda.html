@@ -1,0 +1,70 @@
+@if(inicio){
+<section class="showcase" aria-label="Fragancias destacadas">
+ <div class="carousel-viewport" #rail>
+  <div class="carousel-track">
+   @for(b of banners; track b.marca){
+    <article class="banner-slide">
+     <button class="banner-link" (click)="elegir(b.marca)">
+      <img class="banner-image" [src]="b.imagen" alt="">
+      <span class="banner-caption"><span>{{b.marca}}</span><strong>{{b.titulo}}</strong>
+       <span class="banner-cta">Descubrir fragancias →</span></span>
+     </button>
+    </article>
+   }
+  </div>
+ </div>
+ <div class="pasos">@for(b of banners;track b.marca){
+ <button [attr.aria-label]="b.marca" (click)="rail.scrollTo({left:$index*rail.clientWidth,behavior:'smooth'})">●</button>
+ }</div>
+</section>
+<section class="brand-carousel section">
+ <div class="brand-caption"><span>EL UNIVERSO DE TUS FAVORITOS</span></div>
+ <div class="brand-rail">@for(m of marcas;track m){
+ <button (click)="elegir(m)">{{m}}</button>
+ }</div>
+</section>
+}
+<section id="coleccion">
+<small>LA COLECCIÓN DECANLY</small>
+<div class="fila"><h1>Tu próximo favorito.</h1>
+<button (click)="abierta=!abierta">Mi bolsa ({{bolsa.size}})</button></div>
+@if(abierta){
+ <section class="panel">
+ @for(item of bolsa; track item[0].id){
+  <div class="fila"><strong>{{item[0].nombre}}</strong>
+   <div><button (click)="cambiar(item[0],-1)">−</button> {{item[1]}}
+   <button [disabled]="item[1]>=item[0].stock" (click)="cambiar(item[0],1)">+</button></div></div>
+ } @empty {Tu bolsa está vacía.}
+ <p>Total estimado · {{total|currency:'PEN':'S/ '}}</p>
+ </section>
+}
+<div class="fila filtros"><div>
+ <button [class.sel]="!categoria" (click)="elegir('')">Todos</button>
+ @for(c of categorias; track c.id){<button [class.sel]="categoria===c.id" (click)="categoria=c.id">{{c.nombre}}</button>}
+ </div><input type="search" aria-label="Buscar fragancia" placeholder="Buscar perfume o marca…" [(ngModel)]="texto"></div>
+@if(marca){<button class="light" (click)="elegir('')">{{marca}} ×</button>}
+<div class="grid">
+ @for(p of visibles; track p.id){
+ <article>
+  <button class="foto" (click)="detalle=p; modal.showModal()"><img loading="lazy" [src]="p.ficha.imagen" [alt]="p.nombre">
+  <div>@for(e of p.etiquetas; track e.id){<small>{{e.nombre}}</small>}</div></button>
+  <small>{{p.categoria.nombre}} · 5 ML</small>
+  <p>{{p.ficha.marca}}</p><h3>{{p.nombre}}</h3>
+  <div class="fila"><strong>{{p.precio|currency:'PEN':'S/ '}}</strong>
+  <button [disabled]="(bolsa.get(p)||0)>=p.stock" (click)="cambiar(p,1)">{{p.stock?'Añadir +':'Agotado'}}</button></div>
+ </article>
+ } @empty {<p>{{error?'No se pudo cargar el catálogo.':'Sin resultados.'}}</p>}
+</div>
+
+</section>
+<dialog #modal>
+ @if(detalle; as p){
+ <button class="cerrar" aria-label="Cerrar" (click)="modal.close()">×</button>
+ <img [src]="p.ficha.imagen" [alt]="p.nombre">
+ <small>{{p.categoria.nombre}} · DECANT 5 ML</small>
+ <h3>{{p.nombre}}</h3><p>{{p.ficha.descripcion}}</p>
+ <div class="fila"><strong>{{p.precio|currency:'PEN':'S/ '}}</strong>
+ <button [disabled]="(bolsa.get(p)||0)>=p.stock" (click)="cambiar(p,1);modal.close()">Añadir a la bolsa</button></div>
+ }
+</dialog>
+<footer>DECANLY &nbsp; ✦ &nbsp; Perfumes en decants de 5 ml</footer>
