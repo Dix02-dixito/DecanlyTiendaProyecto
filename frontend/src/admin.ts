@@ -43,8 +43,8 @@ export class Admin {
     this.id=p?.id;
     this.mensaje='';
     this.datos=p?{nombre:p.nombre,precio:p.precio,stock:p.stock,categoriaId:p.categoria.id,
-      etiquetaIds:p.etiquetas.map(e=>e.id),descripcion:p.ficha.descripcion,imagen:p.ficha.imagen}
-      :{nombre:'',precio:1,stock:1,categoriaId:this.categorias[0].id,etiquetaIds:[],descripcion:'',imagen:'/ambar.svg'};
+      etiquetaIds:p.etiquetas.map(e=>e.id),marca:p.ficha.marca||'',descripcion:p.ficha.descripcion,imagen:p.ficha.imagen}
+      :{nombre:'',precio:1,stock:1,categoriaId:this.categorias[0].id,etiquetaIds:[],marca:'',descripcion:'',imagen:'/perfume-08.svg'};
   }
   marcar(id:number){
     const ids=this.datos!.etiquetaIds;

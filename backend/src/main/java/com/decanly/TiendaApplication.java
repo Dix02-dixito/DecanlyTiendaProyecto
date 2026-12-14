@@ -1,7 +1,9 @@
 package com.decanly;
 
 import java.math.BigDecimal;
-import java.util.Set;
+import java.util.*;
+import java.nio.charset.StandardCharsets;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +18,7 @@ public class TiendaApplication implements CommandLineRunner {
         SpringApplication.run(TiendaApplication.class, args);
     }
 
+    private final Productos productos;
     private final Usuarios usuarios;
     private final Categorias categorias;
     private final Etiquetas etiquetas;
@@ -24,7 +27,7 @@ public class TiendaApplication implements CommandLineRunner {
     @Value("${ADMIN_PASSWORD:}") private String clave;
 
     @Override @Transactional
-    public void run(String... args) {
+    public void run(String... args) throws java.io.IOException {
         if (usuarios.count() == 0) {
             if (clave.length() < 10) throw new IllegalStateException("Define ADMIN_PASSWORD de al menos 10 caracteres");
             Usuario admin = new Usuario();
@@ -32,28 +35,46 @@ public class TiendaApplication implements CommandLineRunner {
             admin.setClave(encoder.encode(clave));
             usuarios.save(admin);
         }
-        if (categorias.count() != 0) return;
-        Long fresco = categoria("Frescos"), floral = categoria("Florales"), madera = categoria("Amaderados");
+        // También admite la primera versión de la tienda con sus cuatro ejemplos.
+        if (categorias.count() != 0) {
+            var anteriores = productos.catalogo().stream().map(Producto::getNombre).toList();
+            if (anteriores.size() != 4 || !anteriores.containsAll(
+                    List.of("Ámbar Dorado", "Brisa Marina", "Rosa Alba", "Cedro Noir"))
+                    || categorias.count() != 3) return;
+        }
+        Map<String, Long> familias = new HashMap<>();
+        for (String nombre : List.of("Frescos", "Florales", "Amaderados", "Dulces"))
+            familias.put(nombre, categoria(nombre));
         Long nuevo = etiqueta("Nuevo"), favorito = etiqueta("Favorito");
-        ejemplo("Cedro Noir", madera, "Notas de cedro, cuero y vetiver.", "39.90", "/cedro.svg", Set.of(favorito));
-        ejemplo("Rosa Alba", floral, "Rosa blanca, peonía y almizcle.", "32.00", "/rosa.svg", Set.of(nuevo));
-        ejemplo("Brisa Marina", fresco, "Sal marina, limón y bergamota.", "28.90", "/brisa.svg", Set.of(favorito));
-        ejemplo("Ámbar Dorado", madera, "Ámbar, vainilla y madera de sándalo.", "36.50", "/ambar.svg", Set.of(nuevo,favorito));
+        var archivo = new ClassPathResource("perfumes.csv");
+        int fila = 0;
+        for (String linea : archivo.getContentAsString(StandardCharsets.UTF_8).lines().toList()) {
+            // Nombre, marca, familia, imagen y precio de demostración
+            String[] campos = linea.split(";");
+            Set<Long> seleccion = new HashSet<>();
+            if (++fila % 4 == 0) seleccion.add(nuevo);
+            if (fila % 5 == 0) seleccion.add(favorito);
+            ejemplo(campos[0], familias.get(campos[2]), campos[1], campos[4], campos[3], seleccion);
+        }
     }
 
     private Long categoria(String nombre) {
+        for (Categoria actual : categorias.findAll())
+            if (actual.getNombre().equals(nombre)) return actual.getId();
         Categoria c = new Categoria();
         c.setNombre(nombre);
         return categorias.save(c).getId();
     }
 
     private Long etiqueta(String nombre) {
+        for (Etiqueta actual : etiquetas.findAll())
+            if (actual.getNombre().equals(nombre)) return actual.getId();
         Etiqueta e = new Etiqueta();
         e.setNombre(nombre);
         return etiquetas.save(e).getId();
     }
 
-    private void ejemplo(String nombre, Long categoria, String descripcion, String precio, String imagen, Set<Long> ids) {
-        catalogo.crear(new CatalogoController.Datos(nombre, new BigDecimal(precio), 12, categoria, ids, descripcion, imagen));
+    private void ejemplo(String nombre, Long categoria, String marca, String precio, String imagen, Set<Long> ids) {
+        catalogo.crear(new CatalogoController.Datos(nombre, new BigDecimal(precio), 12, categoria, ids, marca, "Decant de 5 ml de " + nombre + " de " + marca + ".", imagen));
     }
 }

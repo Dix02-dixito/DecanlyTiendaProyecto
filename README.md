@@ -1,6 +1,10 @@
 # Decanly · tienda académica
 
-Catálogo de decants de perfume de 5 ml con precios en soles y bolsa temporal. El panel administra productos. Las categorías y etiquetas se seleccionan de listas iniciales. No incluye pagos ni registro de pedidos. Los nombres, precios e ilustraciones son ejemplos originales, sustituibles desde el panel. La portada está en frontend/public/coleccion.svg.
+Catálogo de decants de perfume de 5 ml con precios en soles y bolsa temporal. El panel administra productos. Las categorías y etiquetas se seleccionan de listas iniciales. No incluye pagos ni registro de pedidos. La portada y el catálogo adaptan las plantillas de Decanly a Angular. Los 50 SVG de frontend/public/perfume-*.svg contienen los nombres y marcas suministrados. Las familias, precios, stock y etiquetas son ejemplos editables. El anuncio de envío es ilustrativo. El logotipo tipográfico y los fondos de la portada sustituyen los recursos faltantes de assets.zip.
+
+La ruta / muestra las tres campañas y permite filtrar por marca. /catalogo abre el listado directamente. Pulsa una foto para ver la ficha. La bolsa se mantiene en la pestaña mediante sessionStorage. El campo Marca del panel permite incluir el producto en el filtro por marca.
+
+El archivo backend/src/main/resources/perfumes.csv carga 50 productos en bases nuevas. Si detecta los cuatro ejemplos iniciales y sus tres categorías, conserva esos registros y agrega la colección. Las demás bases con categorías se mantienen sin importar el CSV. Cambiar el CSV después de la primera carga no actualiza los productos existentes. Usa el panel para editarlos.
 
 ## Preparar el proyecto
 
@@ -28,14 +32,14 @@ Admin (admin.ts) toma los datos de ngModel. Api (api.ts) envía JSON con HttpCli
 Ejemplo de POST o PUT con identificadores de una base nueva
 
 ```json
-{"nombre":"Lima","precio":29.90,"stock":8,"categoriaId":1,"etiquetaIds":[1,2],"descripcion":"Notas cítricas","imagen":"/brisa.svg"}
+{"nombre":"Lima","precio":29.90,"stock":8,"categoriaId":1,"etiquetaIds":[1,2],"descripcion":"Notas cítricas","marca":"Ejemplo","imagen":"/perfume-00.svg"}
 ```
 
 Spring Security exige sesión de administrador para escribir. GET /api/csrf prepara la cookie XSRF-TOKEN. Angular envía su valor como cabecera X-XSRF-TOKEN para operaciones de escritura. POST /api/login recibe username y password como formulario. Spring compara la clave con el hash BCrypt de usuario y devuelve 204 o 401. Tras entrar se renueva el token con GET /api/csrf. POST /api/logout cierra la sesión. Usa HTTPS y configuración de producción antes de exponer el sistema a Internet.
 
 ## Relaciones para la exposición
 
-- Producto → Ficha es OneToOne. La ficha contiene descripción e imagen. Se guarda y elimina junto al producto.
+- Producto → Ficha es OneToOne. La ficha contiene marca, descripción e imagen. Se guarda y elimina junto al producto.
 - Categoria → productos es OneToMany. Producto → categoria es ManyToOne. JsonIgnore evita recursión al serializar.
 - Producto ↔ Etiqueta es ManyToMany por producto_etiqueta. Borrar un producto conserva las etiquetas compartidas.
 

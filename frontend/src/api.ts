@@ -5,11 +5,11 @@ import { firstValueFrom } from 'rxjs';
 export interface Opcion { id:number; nombre:string }
 export interface Producto extends Opcion {
   precio:number; stock:number; categoria:Opcion; etiquetas:Opcion[];
-  ficha:{descripcion:string; imagen:string};
+  ficha:{ marca:string; descripcion:string; imagen:string};
 }
 export interface Datos {
   nombre:string; precio:number; stock:number; categoriaId:number; etiquetaIds:number[];
-  descripcion:string; imagen:string;
+   marca:string; descripcion:string; imagen:string;
 }
 
 @Injectable({providedIn:'root'})

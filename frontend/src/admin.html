@@ -11,6 +11,7 @@
   <form class="panel" #f="ngForm" (ngSubmit)="guardar(d)">
    <h3>{{id?'Editar producto':'Nuevo producto'}}</h3>
    <label>Nombre<input required maxlength="80" name="nombre" [(ngModel)]="d.nombre"></label>
+   <label>Marca<input maxlength="80" name="marca" [(ngModel)]="d.marca"></label>
    <label>Descripción<input required maxlength="255" name="descripcion" [(ngModel)]="d.descripcion"></label>
    <label>Imagen (URL HTTPS o archivo local)<input required maxlength="255" name="imagen" [(ngModel)]="d.imagen"></label>
    <label>Precio en soles<input required type="number" min="0.01" step=".01" name="precio" [(ngModel)]="d.precio"></label>

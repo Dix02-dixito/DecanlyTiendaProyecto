@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS `etiqueta` (
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE IF NOT EXISTS `ficha` (
   `id` bigint NOT NULL AUTO_INCREMENT,
+  `marca` varchar(80) DEFAULT NULL,
   `descripcion` varchar(255) DEFAULT NULL,
   `imagen` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)

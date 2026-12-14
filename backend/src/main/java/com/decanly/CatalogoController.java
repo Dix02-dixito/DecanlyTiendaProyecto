@@ -23,6 +23,7 @@ public class CatalogoController {
         @NotNull @DecimalMin("0.01") @Digits(integer=8,fraction=2) BigDecimal precio,
         @NotNull @Min(0) Integer stock, @NotNull Long categoriaId,
         @NotNull Set<@NotNull Long> etiquetaIds,
+        @Size(max=80) String marca,
         @NotBlank @Size(max=255) String descripcion,
         @NotBlank @Size(max=255) @Pattern(regexp="(https://.+|/[a-zA-Z0-9_.-]+)") String imagen) {}
 
@@ -58,6 +59,7 @@ public class CatalogoController {
         p.setNombre(d.nombre().trim());
         p.setPrecio(d.precio());
         p.setStock(d.stock());
+        p.getFicha().setMarca(d.marca());
         p.getFicha().setDescripcion(d.descripcion());
         p.getFicha().setImagen(d.imagen());
         p.setCategoria(categorias.findById(d.categoriaId())
