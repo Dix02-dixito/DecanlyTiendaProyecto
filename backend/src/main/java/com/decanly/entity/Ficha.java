@@ -1,14 +1,13 @@
-package com.decanly;
+package com.decanly.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 
-
-
-
 @Entity @Getter @Setter
-public class Etiqueta {
+public class Ficha {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable=false, unique=true) private String nombre;
+    @Column(length=80) private String marca;
+    private String descripcion;
+    private String imagen;
 }

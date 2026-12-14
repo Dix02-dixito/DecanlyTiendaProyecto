@@ -1,23 +1,23 @@
-package com.decanly;
+package com.decanly.service;
 
+import com.decanly.entity.*;
+import com.decanly.repository.*;
 import java.util.*;
 import java.math.BigDecimal;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 
-@RestController
-@RequestMapping("/api")
+@Service
 @RequiredArgsConstructor
 @Transactional
-public class CatalogoController {
-    private final Productos productos;
-    private final Categorias categorias;
-    private final Etiquetas etiquetas;
+public class CatalogoService {
+    private final ProductoRepository productos;
+    private final CategoriaRepository categorias;
+    private final EtiquetaRepository etiquetas;
 
     public record Datos(@NotBlank @Size(max=80) String nombre,
         @NotNull @DecimalMin("0.01") @Digits(integer=8,fraction=2) BigDecimal precio,
@@ -27,32 +27,26 @@ public class CatalogoController {
         @NotBlank @Size(max=255) String descripcion,
         @NotBlank @Size(max=255) @Pattern(regexp="(https://.+|/[a-zA-Z0-9_.-]+)") String imagen) {}
 
-    @GetMapping("/productos")
     public List<Producto> listar() { return productos.catalogo(); }
 
-    @GetMapping("/categorias")
     public List<Categoria> categorias() { return categorias.findAll(); }
 
-    @GetMapping("/etiquetas")
     public List<Etiqueta> etiquetas() { return etiquetas.findAll(); }
 
-    @PostMapping("/productos") @ResponseStatus(HttpStatus.CREATED)
-    public Producto crear(@Valid @RequestBody Datos datos) {
+    public Producto crear(Datos datos) {
         Producto producto = new Producto();
         producto.setFicha(new Ficha());
         return guardar(producto, datos);
     }
 
-    @PutMapping("/productos/{id}")
-    public Producto editar(@PathVariable Long id, @Valid @RequestBody Datos datos) {
+    public Producto editar(Long id, Datos datos) {
         return guardar(buscar(id), datos);
     }
 
-    @DeleteMapping("/productos/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminar(@PathVariable Long id) { productos.delete(buscar(id)); }
+    public void eliminar(Long id) { productos.delete(buscar(id)); }
 
     private Producto buscar(Long id) {
-        return productos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return productos.bloquear(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private Producto guardar(Producto p, Datos d) {

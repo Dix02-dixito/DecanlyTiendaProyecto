@@ -1,5 +1,8 @@
 package com.decanly;
 
+import com.decanly.service.CatalogoService;
+import com.decanly.entity.*;
+import com.decanly.repository.*;
 import java.math.BigDecimal;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
@@ -18,11 +21,11 @@ public class TiendaApplication implements CommandLineRunner {
         SpringApplication.run(TiendaApplication.class, args);
     }
 
-    private final Productos productos;
-    private final Usuarios usuarios;
-    private final Categorias categorias;
-    private final Etiquetas etiquetas;
-    private final CatalogoController catalogo;
+    private final ProductoRepository productos;
+    private final UsuarioRepository usuarios;
+    private final CategoriaRepository categorias;
+    private final EtiquetaRepository etiquetas;
+    private final CatalogoService catalogo;
     private final BCryptPasswordEncoder encoder;
     @Value("${ADMIN_PASSWORD:}") private String clave;
 
@@ -75,6 +78,6 @@ public class TiendaApplication implements CommandLineRunner {
     }
 
     private void ejemplo(String nombre, Long categoria, String marca, String precio, String imagen, Set<Long> ids) {
-        catalogo.crear(new CatalogoController.Datos(nombre, new BigDecimal(precio), 12, categoria, ids, marca, "Decant de 5 ml de " + nombre + " de " + marca + ".", imagen));
+        catalogo.crear(new CatalogoService.Datos(nombre, new BigDecimal(precio), 12, categoria, ids, marca, "Decant de 5 ml de " + nombre + " de " + marca + ".", imagen));
     }
 }

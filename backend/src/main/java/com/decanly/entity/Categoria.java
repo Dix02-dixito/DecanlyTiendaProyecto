@@ -1,10 +1,9 @@
-package com.decanly;
+package com.decanly.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.*;
-
 
 @Entity @Getter @Setter
 public class Categoria {

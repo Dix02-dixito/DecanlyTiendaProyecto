@@ -85,3 +85,30 @@ CREATE TABLE IF NOT EXISTS `usuario` (
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+CREATE TABLE IF NOT EXISTS `promocion` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(255) DEFAULT NULL,
+  `porcentaje` int NOT NULL,
+  `producto_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UK28d98lcgbepusdjby31nrso7t` (`producto_id`),
+  CONSTRAINT `FK4v9corm52m0dk5yha7g5pmi8p` FOREIGN KEY (`producto_id`) REFERENCES `producto` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS `pedido` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `estado` enum('ENTREGADO','ENVIADO','REGISTRADO') DEFAULT NULL,
+  `fecha` datetime(6) DEFAULT NULL,
+  `total` decimal(20,2) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE IF NOT EXISTS `detalle_pedido` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `cantidad` int NOT NULL,
+  `nombre` varchar(255) DEFAULT NULL,
+  `precio` decimal(10,2) DEFAULT NULL,
+  `producto_id` bigint DEFAULT NULL,
+  `pedido_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKgqvba9e7dildyw45u0usdj1k2` (`pedido_id`),
+  CONSTRAINT `FKgqvba9e7dildyw45u0usdj1k2` FOREIGN KEY (`pedido_id`) REFERENCES `pedido` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

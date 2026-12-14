@@ -1,4 +1,4 @@
-package com.decanly;
+package com.decanly.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -20,4 +20,13 @@ public class Producto {
     @JoinTable(name="producto_etiqueta", joinColumns=@JoinColumn(name="producto_id"),
         inverseJoinColumns=@JoinColumn(name="etiqueta_id"))
     private Set<Etiqueta> etiquetas = new LinkedHashSet<>();
+
+    @OneToOne(mappedBy="producto", cascade=CascadeType.REMOVE)
+    private Promocion promocion;
+
+    public BigDecimal getPrecioFinal() {
+        if (promocion == null) return precio;
+        return precio.multiply(BigDecimal.valueOf(100 - promocion.getPorcentaje()))
+                .movePointLeft(2).setScale(2, java.math.RoundingMode.HALF_UP);
+    }
 }

@@ -1,10 +1,8 @@
-package com.decanly;
+package com.decanly.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
-
 
 @Entity @Getter @Setter
 public class Usuario {

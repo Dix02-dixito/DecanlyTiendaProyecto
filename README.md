@@ -1,6 +1,6 @@
 # Decanly · tienda académica
 
-Catálogo de decants de perfume de 5 ml con precios en soles y bolsa temporal. El panel administra productos. Las categorías y etiquetas se seleccionan de listas iniciales. No incluye pagos ni registro de pedidos. La portada y el catálogo adaptan las plantillas de Decanly a Angular. Los 50 SVG de frontend/public/perfume-*.svg contienen los nombres y marcas suministrados. Las familias, precios, stock y etiquetas son ejemplos editables. El anuncio de envío es ilustrativo. El logotipo tipográfico y los fondos de la portada sustituyen los recursos faltantes de assets.zip.
+Catálogo de decants de perfume de 5 ml con precios en soles y bolsa temporal. El panel administra perfumes, promociones y pedidos. Las categorías y etiquetas se seleccionan de listas iniciales. El pago es simulado y registra el pedido en MySQL. La portada y el catálogo adaptan las plantillas de Decanly a Angular. Los 50 SVG de frontend/public/perfume-*.svg contienen los nombres y marcas suministrados. Las familias, precios, stock y etiquetas son ejemplos editables. El anuncio de envío es ilustrativo. El logotipo tipográfico y los fondos de la portada sustituyen los recursos faltantes de assets.zip.
 
 La ruta / muestra las tres campañas y permite filtrar por marca. /catalogo abre el listado directamente. Pulsa una foto para ver la ficha. La bolsa se mantiene en la pestaña mediante sessionStorage. El campo Marca del panel permite incluir el producto en el filtro por marca.
 
@@ -10,15 +10,23 @@ El archivo backend/src/main/resources/perfumes.csv carga 50 productos en bases n
 
 Usa JDK 17 o 21, Maven 3.9, Spring Tools para Eclipse con Lombok, Node 22.12+ o 24, y MySQL 8. Abre la carpeta que contiene compose.yaml.
 
-1. En MySQL Workbench ejecuta database/crear.sql con una cuenta de desarrollo que tenga permisos sobre decanly. El script crea las seis tablas sin borrar datos. Otra opción es Docker Compose. Crea un archivo local .env con DB_PASSWORD y ADMIN_PASSWORD, una asignación NOMBRE=valor por línea, usando claves alfanuméricas propias de 16 o más caracteres. Ejecuta docker compose up -d y espera a que MySQL acepte conexiones. Con Docker, la base se crea al inicializar el volumen y Hibernate crea las tablas al arrancar.
+1. En MySQL Workbench ejecuta database/crear.sql con una cuenta de desarrollo que tenga permisos sobre decanly. El script crea las nueve tablas sin borrar datos. Otra opción es Docker Compose. Crea un archivo local .env con DB_PASSWORD y ADMIN_PASSWORD, una asignación NOMBRE=valor por línea, usando claves alfanuméricas propias de 16 o más caracteres. Ejecuta docker compose up -d y espera a que MySQL acepte conexiones. Con Docker, la base se crea al inicializar el volumen y Hibernate crea las tablas al arrancar.
 2. En Eclipse selecciona File → Import → Maven → Existing Maven Projects y elige backend. Configura el JDK y espera la descarga de dependencias. Si el editor no detecta los getters de Lombok, instala Lombok en Eclipse y reinicia el IDE.
 3. En Run Configurations → Spring Boot App → TiendaApplication → Environment agrega DB_USER, DB_PASSWORD y ADMIN_PASSWORD. DB_USER es tu cuenta MySQL local o decanly con Docker. Usa los valores del archivo .env si usaste Docker. Eclipse no lo carga automáticamente. Ejecuta Run As → Spring Boot App. También puedes exportar esas variables y ejecutar mvn spring-boot:run desde backend.
 4. En frontend ejecuta npm ci y luego npm start. Abre la tienda en el puerto 4200 y entra en Administración (/admin). Usa admin y la clave que definiste en ADMIN_PASSWORD. En esta máquina de desarrollo las claves aleatorias se guardaron en .env, excluido del repositorio. La contraseña inicial se aplica solo si no hay usuarios. Cambiar la variable después no restablece contraseñas.
 5. Comprueba el arranque con GET /actuator/health en el puerto 8080. El servidor Angular reenvía /api al backend mediante proxy.json. Para compilar usa mvn package desde backend y npm run build desde frontend.
 
+## Carrito y administración
+
+1. En Administración → Promociones selecciona un perfume y asigna un descuento del 1 al 99 %. Se admite una promoción por perfume. El precio final se redondea a céntimos antes de multiplicar por la cantidad.
+2. En la tienda añade perfumes, abre Mi bolsa y pulsa Pagar. El servidor comprueba el stock y el precio unitario de cada línea, calcula el total y descuenta las unidades. Si algo falla, la transacción revierte todos los cambios. No se procesan tarjetas, envíos ni cargos reales.
+3. Abre Administración → Pedidos para consultar la fecha, el detalle y el total. El alta se realiza desde la bolsa. El panel permite cambiar el estado y eliminar pedidos. Eliminar un pedido registrado repone las unidades de los perfumes que siguen en el catálogo. Eliminar uno enviado o entregado no repone existencias.
+
+Como en el ejemplo, entity contiene las entidades, repository las interfaces JpaRepository y service la lógica transaccional con inyección por constructor. controller expone las rutas REST. Pedido.agregar sincroniza ambos extremos de la relación OneToMany con DetallePedido. PedidoService guarda con saveAndFlush y PedidoRepository carga detalles con JOIN FETCH. Los precios y nombres de la venta se conservan aunque cambie la ficha. En MySQL se usa IDENTITY para los identificadores, por lo que Hibernate no agrupa esos INSERT en lotes.
+
 ## Recorrido de una petición
 
-Admin (admin.ts) toma los datos de ngModel. Api (api.ts) envía JSON con HttpClient. CatalogoController valida el objeto Datos, busca las referencias existentes y guarda el producto dentro de una transacción. Los repositorios Spring Data JPA ejecutan las operaciones sobre MySQL. Al volver, Angular solicita la lista actualizada. El catálogo usa una consulta JPQL con EntityGraph para traer las relaciones antes de cerrar la transacción.
+Admin (admin.ts) toma los datos de ngModel. Api (api.ts) envía JSON con HttpClient. CatalogoController valida el objeto Datos. CatalogoService busca las referencias existentes y guarda el producto dentro de una transacción. Los repositorios Spring Data JPA ejecutan las operaciones sobre MySQL. Al volver, Angular solicita la lista actualizada. El catálogo usa una consulta JPQL con EntityGraph para traer las relaciones antes de cerrar la transacción.
 
 | Método | Ruta | Uso |
 |---|---|---|
@@ -27,6 +35,11 @@ Admin (admin.ts) toma los datos de ngModel. Api (api.ts) envía JSON con HttpCli
 | POST | /api/productos | Crear, devuelve 201 |
 | PUT | /api/productos/{id} | Actualizar, devuelve 200 |
 | DELETE | /api/productos/{id} | Eliminar, devuelve 204 |
+| GET, POST | /api/promociones | Consultar y crear descuentos |
+| PUT, DELETE | /api/promociones/{id} | Editar o eliminar una promoción |
+| POST | /api/pedidos | Registrar la bolsa y devolver el pedido con código 201 |
+| GET | /api/pedidos | Listar pedidos con detalles para el administrador |
+| PUT, DELETE | /api/pedidos/{id} | Cambiar estado o eliminar |
 | GET | /api/sesion | Consultar usuario autenticado |
 
 Ejemplo de POST o PUT con identificadores de una base nueva
@@ -35,7 +48,7 @@ Ejemplo de POST o PUT con identificadores de una base nueva
 {"nombre":"Lima","precio":29.90,"stock":8,"categoriaId":1,"etiquetaIds":[1,2],"descripcion":"Notas cítricas","marca":"Ejemplo","imagen":"/perfume-00.svg"}
 ```
 
-Spring Security exige sesión de administrador para escribir. GET /api/csrf prepara la cookie XSRF-TOKEN. Angular envía su valor como cabecera X-XSRF-TOKEN para operaciones de escritura. POST /api/login recibe username y password como formulario. Spring compara la clave con el hash BCrypt de usuario y devuelve 204 o 401. Tras entrar se renueva el token con GET /api/csrf. POST /api/logout cierra la sesión. Usa HTTPS y configuración de producción antes de exponer el sistema a Internet.
+Spring Security exige sesión de administrador para los cambios del panel y para listar pedidos. La tienda permite registrar compras sin iniciar sesión, con protección CSRF. GET /api/csrf prepara la cookie XSRF-TOKEN. Angular envía su valor como cabecera X-XSRF-TOKEN para operaciones de escritura. POST /api/login recibe username y password como formulario. Spring compara la clave con el hash BCrypt de usuario y devuelve 204 o 401. Tras entrar se renueva el token con GET /api/csrf. POST /api/logout cierra la sesión. Usa HTTPS y configuración de producción antes de exponer el sistema a Internet.
 
 ## Relaciones para la exposición
 
@@ -51,6 +64,9 @@ Con los servidores activos, Python y ADMIN_PASSWORD exportada, ejecuta desde la 
 python -m pip install playwright
 python -m playwright install chromium
 python pruebas/crud.py
+python pruebas/pedidos.py
 ```
 
 Usa una base de desarrollo con al menos un producto disponible. La prueba añade a la bolsa, inicia sesión, crea un producto temporal, lo edita, lo elimina y sale. Puedes definir CHROMIUM con la ruta de un navegador instalado.
+
+La segunda prueba crea un perfume y una promoción, compra dos unidades como visitante, verifica el descuento y comprueba el estado del pedido y la reposición del stock. Al terminar elimina los registros de prueba.

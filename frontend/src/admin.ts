@@ -1,8 +1,9 @@
 import { Component,inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Api,Datos,Producto,Opcion } from './api';
+import { DatePipe } from '@angular/common';
+import { Api,Datos,Producto,Opcion,Promocion,Pedido } from './api';
 
-@Component({imports:[FormsModule],templateUrl:'admin.html'})
+@Component({imports:[FormsModule,DatePipe],templateUrl:'admin.html'})
 export class Admin {
   api=inject(Api);
   usuario='';
@@ -15,6 +16,35 @@ export class Admin {
   id?:number;
   datos?:Datos;
   ocupado=false;
+  seccion='Perfumes';
+  promociones:Promocion[]=[];
+  pedidos:Pedido[]=[];
+  promo?:Promocion;
+
+  async cambiar(seccion:string){
+    this.seccion=seccion;
+    this.datos=undefined;
+    this.promo=undefined;
+    this.mensaje='';
+    try { await this.cargar(); }
+    catch { this.mensaje='No se pudo cargar la sección. Vuelve a iniciar sesión.'; }
+  }
+  nombre(id:number){ return this.productos.find(p=>p.id===id)?.nombre; }
+  guardarPromo(p:Promocion){
+    return this.ejecutar(()=>this.api.guardarPromo(p),'Promoción guardada.');
+  }
+  quitarPromo(p:Promocion){
+    if(confirm('¿Eliminar '+p.nombre+'?'))
+      this.ejecutar(()=>this.api.eliminarPromo(p.id!),'Promoción eliminada.');
+  }
+  estado(p:Pedido,valor:string){
+    this.ejecutar(()=>this.api.estado(p.id,valor),'Estado actualizado.');
+  }
+  quitarPedido(p:Pedido){
+    const aviso=p.estado==='REGISTRADO'?' Se devolverán las unidades al inventario.':'';
+    if(confirm('¿Eliminar pedido #'+p.id+'?'+aviso))
+      this.ejecutar(()=>this.api.eliminarPedido(p.id),'Pedido eliminado.');
+  }
 
   async ngOnInit(){
     try { await this.api.csrf(); await this.api.sesion(); await this.cargar(); }
@@ -23,6 +53,8 @@ export class Admin {
   async cargar(){
     [this.productos,this.categorias,this.etiquetas]=await Promise.all([
       this.api.listar(),this.api.categorias(),this.api.etiquetas()]);
+    if(this.seccion==='Promociones') this.promociones=await this.api.promociones();
+    if(this.seccion==='Pedidos') this.pedidos=await this.api.pedidos();
     this.dentro=true;
   }
   async entrar(){
@@ -36,7 +68,7 @@ export class Admin {
     finally { this.clave=''; }
   }
   async salir(){
-    try { await this.api.salir(); this.dentro=false; this.datos=undefined; this.mensaje=''; }
+    try { await this.api.salir(); this.dentro=false; this.datos=undefined; this.promo=undefined; this.seccion='Perfumes'; this.mensaje=''; }
     catch { this.mensaje='No se pudo cerrar la sesión.'; }
   }
   abrir(p?:Producto){
@@ -62,13 +94,15 @@ export class Admin {
     try {
       await accion();
       this.datos=undefined;
-      this.productos=await this.api.listar();
+      this.promo=undefined;
+      await this.cargar();
       this.mensaje=mensaje;
     } catch(e:any){
       if([401,403].includes(e.status)){
         this.dentro=false;
         this.mensaje='Vuelve a iniciar sesión.';
-      } else this.mensaje='No se pudo completar la operación. Revisa los datos.';
+      } else if(e.status===409) this.mensaje='Este perfume ya tiene una promoción.';
+      else this.mensaje='No se pudo completar la operación. Revisa los datos.';
     } finally { this.ocupado=false; }
   }
 }

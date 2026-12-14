@@ -32,10 +32,16 @@
  <section class="panel">
  @for(item of bolsa; track item[0].id){
   <div class="fila"><strong>{{item[0].nombre}}</strong>
+   <span>{{item[0].precioFinal|currency:'PEN':'S/ '}} × {{item[1]}} = {{item[0].precioFinal*item[1]|currency:'PEN':'S/ '}}</span>
    <div><button (click)="cambiar(item[0],-1)">−</button> {{item[1]}}
    <button [disabled]="item[1]>=item[0].stock" (click)="cambiar(item[0],1)">+</button></div></div>
  } @empty {Tu bolsa está vacía.}
- <p>Total estimado · {{total|currency:'PEN':'S/ '}}</p>
+ <p>Total · {{total|currency:'PEN':'S/ '}}</p>
+ @if(bolsa.size){
+   <button [disabled]="pagando" (click)="pagar()">{{pagando?'Registrando…':'Pagar'}}</button>
+   <p>Pago simulado. Se registrará el pedido sin realizar un cobro.</p>
+ }
+ <p role="status">{{aviso}}</p>
  </section>
 }
 <div class="fila filtros"><div>
@@ -50,7 +56,11 @@
   <div>@for(e of p.etiquetas; track e.id){<small>{{e.nombre}}</small>}</div></button>
   <small>{{p.categoria.nombre}} · 5 ML</small>
   <p>{{p.ficha.marca}}</p><h3>{{p.nombre}}</h3>
-  <div class="fila"><strong>{{p.precio|currency:'PEN':'S/ '}}</strong>
+  <div class="fila">@if(p.promocion; as promo){
+    <small class="oferta">{{promo.nombre}} −{{promo.porcentaje}}%</small>
+    <del>{{p.precio|currency:'PEN':'S/ '}}</del>
+  }
+  <strong>{{p.precioFinal|currency:'PEN':'S/ '}}</strong>
   <button [disabled]="(bolsa.get(p)||0)>=p.stock" (click)="cambiar(p,1)">{{p.stock?'Añadir +':'Agotado'}}</button></div>
  </article>
  } @empty {<p>{{error?'No se pudo cargar el catálogo.':'Sin resultados.'}}</p>}
@@ -63,7 +73,11 @@
  <img [src]="p.ficha.imagen" [alt]="p.nombre">
  <small>{{p.categoria.nombre}} · DECANT 5 ML</small>
  <h3>{{p.nombre}}</h3><p>{{p.ficha.descripcion}}</p>
- <div class="fila"><strong>{{p.precio|currency:'PEN':'S/ '}}</strong>
+ <div class="fila">@if(p.promocion; as promo){
+    <small class="oferta">{{promo.nombre}} −{{promo.porcentaje}}%</small>
+    <del>{{p.precio|currency:'PEN':'S/ '}}</del>
+  }
+  <strong>{{p.precioFinal|currency:'PEN':'S/ '}}</strong>
  <button [disabled]="(bolsa.get(p)||0)>=p.stock" (click)="cambiar(p,1);modal.close()">Añadir a la bolsa</button></div>
  }
 </dialog>
