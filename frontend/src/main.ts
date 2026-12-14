@@ -63,12 +63,35 @@ class Tienda {
       && (p.nombre+' '+p.ficha.marca).toLowerCase().includes(this.texto.trim().toLowerCase()));
   }
   cambiar(p:Producto,delta:number){
+    if(this.pagando) return;
+    this.aviso='';
     const cantidad=(this.bolsa.get(p)||0)+delta;
     if(cantidad<1) this.bolsa.delete(p);
     else if(cantidad<=p.stock) this.bolsa.set(p,cantidad);
     this.recordar();
   }
-  get total(){ return Array.from(this.bolsa).reduce((s,[p,n])=>s+p.precio*n,0); }
+  pagando=false;
+  aviso='';
+  async pagar(){
+    if(this.pagando || !this.bolsa.size) return;
+    this.pagando=true;
+    this.aviso='';
+    const detalles=[...this.bolsa].map(([p,cantidad])=>({
+      productoId:p.id,cantidad,precio:p.precioFinal
+    }));
+    try {
+      await this.api.csrf();
+      const pedido=await this.api.pagar(detalles);
+      for(const [p,n] of this.bolsa) p.stock-=n;
+      this.bolsa.clear();
+      this.recordar();
+      this.aviso='Pedido #'+pedido.id+' registrado por S/ '+pedido.total.toFixed(2)+'.';
+    } catch(e:any){
+      this.aviso=e.status===409 ? 'El precio o el stock cambió. Actualiza la página y revisa la bolsa.'
+        : 'No se pudo confirmar el pedido. Verifica antes de volver a pagar.';
+    } finally { this.pagando=false; }
+  }
+  get total(){ return Array.from(this.bolsa).reduce((s,[p,n])=>s+Math.round(p.precioFinal*100)*n,0)/100; }
 }
 bootstrapApplication(App,{providers:[provideHttpClient(),provideRouter([
   {path:'',component:Tienda},{path:'catalogo',component:Tienda},{path:'admin',component:Admin},{path:'**',redirectTo:''}

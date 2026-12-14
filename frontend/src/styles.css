@@ -80,3 +80,7 @@ header{justify-content:center;padding:15px 0}
 .foto small{font-size:8px;letter-spacing:0}
 .brand-rail{gap:5px}
 }
+.modulos{justify-content:flex-start;margin:20px 0;gap:6px}
+.modulos button{margin:0;padding:11px}
+.oferta{background:#f7ecd5;padding:6px;color:#68420e;border-radius:5px}
+.panel .fila{padding:10px 0;border-bottom:1px solid var(--line)}

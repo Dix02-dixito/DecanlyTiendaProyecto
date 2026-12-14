@@ -4,10 +4,57 @@
   <label>Usuario<input required name="usuario" autocomplete="username" [(ngModel)]="usuario"></label>
   <label>Contraseña<input type="password" required name="clave" autocomplete="current-password" [(ngModel)]="clave"></label>
   <button>Entrar</button>
+  <p role="status">{{mensaje}}</p>
  </form>
 } @else {
- <div class="fila"><h2>Inventario</h2><button class="light" (click)="salir()">Cerrar sesión</button></div>
- @if(datos; as d){
+ <div class="fila"><h2>{{seccion}}</h2><button class="light" (click)="salir()">Cerrar sesión</button></div>
+ <nav class="modulos">
+  @for(m of ['Perfumes','Promociones','Pedidos'];track m){
+   <button [class.light]="m!==seccion" [disabled]="ocupado" (click)="cambiar(m)">{{m}}</button>
+  }
+ </nav>
+ <p role="status">{{mensaje}}</p>
+ @if(seccion==='Promociones'){
+  @if(promo; as d){
+   <form class="panel" #f="ngForm" (ngSubmit)="guardarPromo(d)">
+    <h3>{{d.id?'Editar promoción':'Nueva promoción'}}</h3>
+    <label>Nombre<input name="nombre" required maxlength="80" [(ngModel)]="d.nombre"></label>
+    <label>Perfume<select name="productoId" required [(ngModel)]="d.productoId">
+     @for(p of productos;track p.id){
+      <option [ngValue]="p.id" [disabled]="!!p.promocion && p.promocion.id!==d.id">{{p.nombre}}</option>
+     }
+    </select></label>
+    <label>Descuento (%)<input name="porcentaje" type="number" required min="1" max="99" [(ngModel)]="d.porcentaje"></label>
+    <button [disabled]="ocupado||f.invalid||!d.productoId">Guardar</button>
+    <button type="button" class="light" (click)="promo=undefined">Cancelar</button>
+   </form>
+  } @else {
+   <button (click)="promo={nombre:'',porcentaje:10,productoId:0}" [disabled]="!productos.length">Nueva promoción</button>
+   @for(p of promociones; track p.id){
+    <div class="fila row"><strong>{{p.nombre}} · {{p.porcentaje}}%</strong><span>{{nombre(p.productoId)}}</span>
+     <div><button (click)="promo={id:p.id,nombre:p.nombre,porcentaje:p.porcentaje,productoId:p.productoId}">Editar</button>
+     <button class="light" [disabled]="ocupado" (click)="quitarPromo(p)">Eliminar</button></div>
+    </div>
+   } @empty {<p>No hay promociones activas.</p>}
+  }
+ } @else if(seccion==='Pedidos'){
+  @for(p of pedidos;track p.id){
+   <section class="row">
+    <div class="fila"><h3>Pedido #{{p.id}}</h3><span>{{p.fecha|date:'dd/MM/yyyy HH:mm'}}</span>
+     <strong>Total S/ {{p.total.toFixed(2)}}</strong></div>
+    @for(d of p.detalles;track d.productoId){
+     <p>{{d.nombre}} · {{d.cantidad}} × S/ {{d.precio.toFixed(2)}} = S/ {{d.subtotal.toFixed(2)}}</p>
+    }
+    <div class="fila">
+     <select aria-label="Estado del pedido" [disabled]="ocupado" [ngModel]="p.estado" (ngModelChange)="estado(p,$event)">
+      <option value="REGISTRADO">Registrado</option><option value="ENVIADO">Enviado</option>
+      <option value="ENTREGADO">Entregado</option>
+     </select>
+     <button class="light" [disabled]="ocupado" (click)="quitarPedido(p)">Eliminar</button>
+    </div>
+   </section>
+  } @empty {<p>Los pedidos aparecerán aquí al pagar desde la bolsa.</p>}
+ } @else if(datos; as d){
   <form class="panel" #f="ngForm" (ngSubmit)="guardar(d)">
    <h3>{{id?'Editar producto':'Nuevo producto'}}</h3>
    <label>Nombre<input required maxlength="80" name="nombre" [(ngModel)]="d.nombre"></label>
@@ -36,4 +83,3 @@
   }
  }
 }
-<p role="status">{{mensaje}}</p>

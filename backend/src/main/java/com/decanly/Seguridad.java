@@ -1,5 +1,7 @@
 package com.decanly;
 
+import com.decanly.entity.*;
+import com.decanly.repository.*;
 import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.*;
@@ -13,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 class Seguridad {
     @Bean BCryptPasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
 
-    @Bean UserDetailsService autenticacion(Usuarios usuarios) {
+    @Bean UserDetailsService autenticacion(UsuarioRepository usuarios) {
         return nombre -> usuarios.findByNombre(nombre)
             .map(u -> User.withUsername(u.getNombre()).password(u.getClave()).roles("ADMIN").build())
             .orElseThrow(() -> new UsernameNotFoundException("Usuario desconocido"));
@@ -24,8 +26,9 @@ class Seguridad {
             .csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(a -> a
+                .requestMatchers(HttpMethod.POST, "/api/pedidos").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/productos", "/api/categorias",
-                    "/api/etiquetas", "/actuator/health").permitAll()
+                    "/api/etiquetas", "/api/promociones", "/actuator/health").permitAll()
                 .anyRequest().hasRole("ADMIN"))
             .exceptionHandling(e -> e.authenticationEntryPoint((q,r,x) -> r.setStatus(401)))
             .formLogin(f -> f.loginProcessingUrl("/api/login")
