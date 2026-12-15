@@ -24,6 +24,14 @@
     <button type="button" class="light" (click)="promo = undefined">Cancelar</button>
   </form>
 } @else {
+  <section class="fila panel">
+    <div>
+      <small>Promociones de la tienda</small>
+      <h3>Packs de perfumes · −10%</h3>
+    </div>
+    <button routerLink="/admin/promociones/packs">Gestionar packs →</button>
+  </section>
+  <h3>Descuentos individuales</h3>
   <button
     (click)="promo = { nombre: '', porcentaje: 10, productoId: 0 }"
     [disabled]="!productos.length"

@@ -22,7 +22,7 @@
       </p>
     }
     <div class="grid packs">
-      @for (a of tienda.packs; track a.clave) {
+      @for (a of inicio ? tienda.packs.slice(0, 4) : tienda.packs; track a.clave) {
         <article>
           <div class="trio">
             @for (p of a.productos; track p.id) {
@@ -39,7 +39,7 @@
               }
             </p>
           }
-          <div>
+          <div class="precios">
             <del>{{ a.original | currency: 'PEN' : 'S/ ' }}</del>
             <b>{{ a.precio | currency: 'PEN' : 'S/ ' }}</b>
           </div>

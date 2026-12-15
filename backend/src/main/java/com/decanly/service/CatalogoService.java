@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class CatalogoService {
     private final ProductoRepository productos;
+    private final PackRepository packs;
     private final CategoriaRepository categorias;
     private final EtiquetaRepository etiquetas;
 
@@ -48,7 +49,11 @@ public class CatalogoService {
         return guardar(buscar(id), datos);
     }
 
-    public void eliminar(Long id) { productos.delete(buscar(id)); }
+    public void eliminar(Long id) {
+        Producto producto = buscar(id);
+        if (packs.existsByProductosId(id)) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        productos.delete(producto);
+    }
 
     private Producto buscar(Long id) {
         return productos.bloquear(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

@@ -1,6 +1,6 @@
 package com.decanly;
 
-import com.decanly.service.CatalogoService;
+import com.decanly.service.*;
 import com.decanly.entity.*;
 import com.decanly.repository.*;
 import java.math.BigDecimal;
@@ -23,6 +23,8 @@ public class TiendaApplication implements CommandLineRunner {
 
     private final ProductoRepository productos;
     private final UsuarioRepository usuarios;
+    private final PackRepository packs;
+    private final PackService packService;
     private final CategoriaRepository categorias;
     private final EtiquetaRepository etiquetas;
     private final CatalogoService catalogo;
@@ -38,6 +40,20 @@ public class TiendaApplication implements CommandLineRunner {
             admin.setClave(encoder.encode(clave));
             usuarios.save(admin);
         }
+        cargarPerfumes();
+        if (packs.count() == 0) {
+            Map<String, Long> ids = new HashMap<>();
+            for (Producto p : productos.catalogo()) ids.putIfAbsent(p.getNombre(), p.getId());
+            for (PackInicial inicial : PackInicial.TODOS) {
+                if (ids.keySet().containsAll(inicial.perfumes())) {
+                    packService.crear(new PackService.Datos(inicial.nombre(), inicial.ocasion(),
+                        inicial.perfumes().stream().map(ids::get).toList()));
+                }
+            }
+        }
+    }
+
+    private void cargarPerfumes() throws java.io.IOException {
         // También admite la primera versión de la tienda con sus cuatro ejemplos.
         if (categorias.count() != 0) {
             var anteriores = productos.catalogo().stream().map(Producto::getNombre).toList();

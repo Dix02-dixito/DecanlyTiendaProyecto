@@ -93,6 +93,7 @@ export class CarritoService {
     this.aviso = '';
     const detalles = this.items.map(({ articulo: a, cantidad }) => ({
       ids: a.productos.map((p) => p.id),
+      packId: a.packId,
       pack: a.ocasion ? a.nombre : undefined,
       cantidad,
       precio: a.precio,
@@ -142,7 +143,7 @@ export class CarritoService {
       ventana?.close();
       this.aviso =
         e.status === 409
-          ? 'El precio o el stock cambió. Actualiza la página y revisa el carrito.'
+          ? 'Cambió el precio, el stock o el contenido de un pack. Actualiza la página y revisa el carrito.'
           : 'No se pudo confirmar el pedido. Verifica antes de intentarlo otra vez.';
     } finally {
       this.pagando = false;
