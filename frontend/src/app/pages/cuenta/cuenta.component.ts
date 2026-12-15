@@ -37,7 +37,12 @@ export class CuentaComponent implements OnInit {
       await this.sesion.csrf();
       await this.sesion.login(this.usuario, this.clave);
       const volver = this.ruta.snapshot.queryParamMap.get('volver');
-      await this.router.navigateByUrl(volver?.startsWith('/admin/') ? volver : '/admin');
+      this.mensaje = '';
+      if (volver?.startsWith('/admin/')) {
+        await this.router.navigateByUrl(volver);
+      } else {
+        this.nombre = await this.sesion.sesion();
+      }
     } catch (e: any) {
       this.mensaje = e.status === 401 ? 'Usuario o contraseña incorrectos.' : 'Error de conexión.';
     } finally {

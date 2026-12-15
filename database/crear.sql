@@ -116,3 +116,20 @@ CREATE TABLE IF NOT EXISTS `detalle_pedido` (
   KEY `FKgqvba9e7dildyw45u0usdj1k2` (`pedido_id`),
   CONSTRAINT `FKgqvba9e7dildyw45u0usdj1k2` FOREIGN KEY (`pedido_id`) REFERENCES `pedido` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS pack (
+  id bigint NOT NULL AUTO_INCREMENT,
+  nombre varchar(80) NOT NULL,
+  ocasion varchar(80) NOT NULL,
+  activo bit(1) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pack_producto (
+  pack_id bigint NOT NULL,
+  producto_id bigint NOT NULL,
+  posicion int NOT NULL,
+  PRIMARY KEY (pack_id, posicion),
+  FOREIGN KEY (pack_id) REFERENCES pack (id),
+  FOREIGN KEY (producto_id) REFERENCES producto (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

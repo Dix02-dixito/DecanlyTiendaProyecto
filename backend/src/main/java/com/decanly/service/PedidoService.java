@@ -16,9 +16,10 @@ import static org.springframework.http.HttpStatus.*;
 public class PedidoService {
     private final PedidoRepository pedidos;
     private final ProductoRepository productos;
+    private final PackRepository packs;
 
     public record Linea(@NotEmpty @Size(max=3) List<@NotNull @Positive Long> ids,
-                        @Size(max=80) String pack, @Positive int cantidad,
+                        @Positive Long packId, @Size(max=80) String pack, @Positive int cantidad,
                         @NotNull @Positive BigDecimal precio) {}
     public record Carrito(@NotBlank @Size(max=100) String cliente,
                           @NotBlank @Pattern(regexp="[+]?[0-9]{7,15}") String telefono,
@@ -42,7 +43,7 @@ public class PedidoService {
 
         for (Linea linea : carrito.detalles()) {
             List<Producto> seleccion = linea.ids().stream().map(inventario::get).toList();
-            if (linea.pack() == null) {
+            if (linea.packId() == null && linea.pack() == null) {
                 if (seleccion.size() != 1) throw new ResponseStatusException(BAD_REQUEST);
                 Producto p = seleccion.get(0);
                 verificarPrecio(linea, p.getPrecioFinal());
@@ -55,9 +56,10 @@ public class PedidoService {
     }
 
     private void agregarPack(Pedido pedido, Linea linea, List<Producto> seleccion) {
-        Pack pack = Pack.TODOS.stream().filter(p -> p.nombre().equals(linea.pack()))
-            .findFirst().orElseThrow(() -> new ResponseStatusException(BAD_REQUEST));
-        if (!pack.perfumes().equals(seleccion.stream().map(Producto::getNombre).toList()))
+        if (linea.packId() == null) throw new ResponseStatusException(BAD_REQUEST);
+        Pack pack = packs.findByIdAndActivoTrue(linea.packId())
+            .orElseThrow(() -> new ResponseStatusException(CONFLICT));
+        if (!pack.getNombre().equals(linea.pack()) || !pack.productoIds().equals(linea.ids()))
             throw new ResponseStatusException(CONFLICT);
 
         // Redondear el total acumulado evita perder céntimos al repartir el descuento.

@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ProductoService } from '../../services/producto.service';
@@ -10,7 +11,7 @@ import { Promocion } from '../../models/promocion';
 @Component({
   selector: 'app-ofertas',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './ofertas.component.html',
   styleUrl: './ofertas.component.css',
 })

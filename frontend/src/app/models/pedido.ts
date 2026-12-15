@@ -5,6 +5,7 @@ export interface Cliente {
 }
 export interface Linea {
   ids: number[];
+  packId?: number;
   pack?: string;
   cantidad: number;
   precio: number;

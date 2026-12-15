@@ -33,9 +33,12 @@ export class PerfumesComponent implements OnInit {
         this.ocupado = false;
         this.mensaje = 'Producto eliminado.';
       },
-      error: () => {
+      error: (e) => {
         this.ocupado = false;
-        this.mensaje = 'No se pudo eliminar el producto.';
+        this.mensaje =
+          e.status === 409
+            ? 'Este perfume forma parte de un pack. Retíralo primero en Promociones → Gestionar packs.'
+            : 'No se pudo eliminar el producto.';
       },
     });
   }

@@ -1,0 +1,106 @@
+<a routerLink="/admin/promociones">← Volver a promociones</a>
+@if (tienda.error) {
+  <p role="alert">
+    No se pudieron cargar los packs. <button (click)="tienda.actualizar()">Reintentar</button>
+  </p>
+} @else if (tienda.cargando) {
+  <p>Cargando packs…</p>
+} @else if (editando) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h3>{{ id ? 'Editar pack' : 'Nuevo pack' }}</h3>
+    <label
+      >Nombre del pack<input
+        formControlName="nombre"
+        required
+        maxlength="80"
+        placeholder="Ej. Frescura Total"
+    /></label>
+    <label
+      >Ocasión<input
+        formControlName="ocasion"
+        required
+        maxlength="80"
+        placeholder="Ej. Versátil y diario"
+    /></label>
+    <p>Elige tres perfumes distintos. El segundo aparecerá en el centro.</p>
+    <div formArrayName="productoIds">
+      @for (campo of form.controls.productoIds.controls; track campo; let i = $index) {
+        <label
+          >Perfume {{ i + 1 }}
+          <select [formControlName]="i">
+            <option [ngValue]="0">Selecciona un perfume</option>
+            @for (p of tienda.listado; track p.id) {
+              <option
+                [ngValue]="p.id"
+                [disabled]="campo.value !== p.id && form.controls.productoIds.value.includes(p.id)"
+              >
+                {{ p.nombre }} · {{ p.ficha.marca }} · {{ p.precio | currency: 'PEN' : 'S/ ' }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+    @if (vista; as pack) {
+      <div class="resumen">
+        <div class="trio">
+          @for (p of pack.productos; track p.id) {
+            <img [src]="p.ficha.imagen" [alt]="p.nombre" />
+          }
+        </div>
+        <div>
+          <small>Precio del pack · −10%</small>
+          <p>
+            <del>{{ pack.original | currency: 'PEN' : 'S/ ' }}</del>
+            <strong>{{ pack.precio | currency: 'PEN' : 'S/ ' }}</strong>
+          </p>
+        </div>
+      </div>
+    }
+    <button [disabled]="ocupado || form.invalid || !vista">Guardar pack</button>
+    <button
+      class="light"
+      type="button"
+      [disabled]="ocupado"
+      (click)="editando = false; mensaje = ''"
+    >
+      Cancelar
+    </button>
+  </form>
+} @else {
+  <div class="fila">
+    <h2>Packs de perfumes</h2>
+    <button [disabled]="ocupado || tienda.listado.length < 3" (click)="abrir()">Nuevo pack</button>
+  </div>
+  <p>Tres decants de 5 ml por pack. El descuento del 10% se calcula sobre los precios regulares.</p>
+  @if (tienda.listado.length < 3) {
+    <p>Registra al menos tres perfumes para crear un pack.</p>
+  }
+  @for (pack of tienda.packs; track pack.clave) {
+    <article class="row">
+      <div class="trio">
+        @for (p of pack.productos; track p.id) {
+          <img [src]="p.ficha.imagen" [alt]="p.nombre" />
+        }
+      </div>
+      <div>
+        <small>{{ pack.ocasion }}</small>
+        <h3>{{ pack.nombre }}</h3>
+        <p>
+          @for (p of pack.productos; track p.id) {
+            {{ p.nombre }}{{ $last ? '' : ' · ' }}
+          }
+        </p>
+        <del>{{ pack.original | currency: 'PEN' : 'S/ ' }}</del>
+        <strong>{{ pack.precio | currency: 'PEN' : 'S/ ' }}</strong>
+      </div>
+      <div class="acciones">
+        <button [disabled]="ocupado" (click)="abrir(pack)">Editar</button>
+        <button class="light" [disabled]="ocupado" (click)="eliminar(pack)">Eliminar</button>
+      </div>
+    </article>
+  } @empty {
+    <p>No hay packs publicados.</p>
+  }
+}
+<p role="status">{{ mensaje }}</p>
