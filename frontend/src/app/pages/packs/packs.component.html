@@ -76,7 +76,8 @@
   @if (tienda.listado.length < 3) {
     <p>Registra al menos tres perfumes para crear un pack.</p>
   }
-  @for (pack of tienda.packs; track pack.clave) {
+  <app-buscador [(texto)]="texto" ayuda="Buscar pack, ocasión o perfume" />
+  @for (pack of filtrados; track pack.clave) {
     <article class="row">
       <div class="trio">
         @for (p of pack.productos; track p.id) {
@@ -100,7 +101,7 @@
       </div>
     </article>
   } @empty {
-    <p>No hay packs publicados.</p>
+    <p>{{ texto.trim() ? 'Sin resultados para esta búsqueda.' : 'No hay packs publicados.' }}</p>
   }
 }
 <p role="status">{{ mensaje }}</p>

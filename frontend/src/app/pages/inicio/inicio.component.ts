@@ -5,16 +5,25 @@ import { TiendaService } from '../../services/tienda.service';
 import { TarjetaComponent } from '../../components/tarjeta/tarjeta.component';
 import { PromocionesComponent } from '../../pages/promociones/promociones.component';
 
+import { BuscadorComponent } from '../../components/buscador/buscador.component';
+import { coincidePerfume } from '../../components/buscador/busqueda';
+
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink, TarjetaComponent, PromocionesComponent],
+  imports: [BuscadorComponent, CurrencyPipe, RouterLink, TarjetaComponent, PromocionesComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
 })
 export class InicioComponent {
   readonly tienda = inject(TiendaService);
   posicion = 0;
+  texto = '';
+
+  get encontrados() {
+    return this.tienda.listado.filter((p) => coincidePerfume(this.texto, p));
+  }
+
   aromas = ['Verano', 'Invierno', 'Dulce', 'Amaderado'];
   banners = [
     { marca: 'Valentino', titulo: 'Una noche en Roma', imagen: '/perfume-08.svg' },

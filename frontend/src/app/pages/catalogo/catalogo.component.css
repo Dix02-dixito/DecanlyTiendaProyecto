@@ -13,7 +13,7 @@
   #coleccion {
     padding: 24px 6px;
   }
-  .filtros input {
+  .filtros app-buscador {
     width: 100%;
   }
 }

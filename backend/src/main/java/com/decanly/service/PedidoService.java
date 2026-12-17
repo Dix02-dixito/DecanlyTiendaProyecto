@@ -12,93 +12,100 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 
-@Service @RequiredArgsConstructor @Transactional
+@Service
+@RequiredArgsConstructor
+@Transactional
 public class PedidoService {
-    private final PedidoRepository pedidos;
-    private final ProductoRepository productos;
-    private final PackRepository packs;
+	private final PedidoRepository pedidos;
+	private final ProductoRepository productos;
+	private final PackRepository packs;
 
-    public record Linea(@NotEmpty @Size(max=3) List<@NotNull @Positive Long> ids,
-                        @Positive Long packId, @Size(max=80) String pack, @Positive int cantidad,
-                        @NotNull @Positive BigDecimal precio) {}
-    public record Carrito(@NotBlank @Size(max=100) String cliente,
-                          @NotBlank @Pattern(regexp="[+]?[0-9]{7,15}") String telefono,
-                          @NotBlank @Size(max=240) String direccion,
-                          @NotEmpty @Size(max=100) List<@NotNull @Valid Linea> detalles) {}
+	public record Linea(@NotEmpty @Size(max = 3) List<@NotNull @Positive Long> ids, @Positive Long packId,
+			@Size(max = 80) String pack, @Positive int cantidad, @NotNull @Positive BigDecimal precio) {
+	}
 
-    @Transactional(readOnly=true)
-    public List<Pedido> listar() { return pedidos.listarConDetalles(); }
+	public record Carrito(@NotBlank @Size(max = 100) String cliente,
+			@NotBlank @Pattern(regexp = "[+]?[0-9]{7,15}") String telefono, @NotBlank @Size(max = 240) String direccion,
+			@NotEmpty @Size(max = 100) List<@NotNull @Valid Linea> detalles) {
+	}
 
-    public Pedido registrar(Carrito carrito) {
-        Pedido pedido = new Pedido();
-        pedido.setCliente(carrito.cliente().trim());
-        pedido.setTelefono(carrito.telefono());
-        pedido.setDireccion(carrito.direccion().trim());
+	@Transactional(readOnly = true)
+	public List<Pedido> listar() {
+		return pedidos.listarConDetalles();
+	}
 
-        // Un perfume puede aparecer solo y también dentro de un pack.
-        Map<Long, Producto> inventario = new HashMap<>();
-        carrito.detalles().stream().flatMap(l -> l.ids().stream()).distinct().sorted()
-            .forEach(id -> inventario.put(id, productos.bloquear(id)
-                .orElseThrow(() -> new ResponseStatusException(CONFLICT))));
+	public Pedido registrar(Carrito carrito) {
+		Pedido pedido = new Pedido();
+		pedido.setCliente(carrito.cliente().trim());
+		pedido.setTelefono(carrito.telefono());
+		pedido.setDireccion(carrito.direccion().trim());
 
-        for (Linea linea : carrito.detalles()) {
-            List<Producto> seleccion = linea.ids().stream().map(inventario::get).toList();
-            if (linea.packId() == null && linea.pack() == null) {
-                if (seleccion.size() != 1) throw new ResponseStatusException(BAD_REQUEST);
-                Producto p = seleccion.get(0);
-                verificarPrecio(linea, p.getPrecioFinal());
-                agregar(pedido, p, linea, p.getPrecioFinal());
-            } else {
-                agregarPack(pedido, linea, seleccion);
-            }
-        }
-        return pedidos.saveAndFlush(pedido);
-    }
+		// Un perfume puede aparecer solo y tambien dentro de un pack
+		Map<Long, Producto> inventario = new HashMap<>();
+		carrito.detalles().stream().flatMap(l -> l.ids().stream()).distinct().sorted().forEach(id -> inventario.put(id,
+				productos.bloquear(id).orElseThrow(() -> new ResponseStatusException(CONFLICT))));
 
-    private void agregarPack(Pedido pedido, Linea linea, List<Producto> seleccion) {
-        if (linea.packId() == null) throw new ResponseStatusException(BAD_REQUEST);
-        Pack pack = packs.findByIdAndActivoTrue(linea.packId())
-            .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-        if (!pack.getNombre().equals(linea.pack()) || !pack.productoIds().equals(linea.ids()))
-            throw new ResponseStatusException(CONFLICT);
+		for (Linea linea : carrito.detalles()) {
+			List<Producto> seleccion = linea.ids().stream().map(inventario::get).toList();
+			if (linea.packId() == null && linea.pack() == null) {
+				if (seleccion.size() != 1)
+					throw new ResponseStatusException(BAD_REQUEST);
+				Producto p = seleccion.get(0);
+				verificarPrecio(linea, p.getPrecioFinal());
+				agregar(pedido, p, linea, p.getPrecioFinal());
+			} else {
+				agregarPack(pedido, linea, seleccion);
+			}
+		}
+		return pedidos.saveAndFlush(pedido);
+	}
 
-        // Redondear el total acumulado evita perder céntimos al repartir el descuento.
-        BigDecimal base = BigDecimal.ZERO;
-        BigDecimal anterior = BigDecimal.ZERO;
-        for (Producto p : seleccion) {
-            base = base.add(p.getPrecio());
-            BigDecimal neto = base.multiply(new BigDecimal("0.90"))
-                .setScale(2, java.math.RoundingMode.HALF_UP);
-            agregar(pedido, p, linea, neto.subtract(anterior));
-            anterior = neto;
-        }
-        verificarPrecio(linea, anterior);
-    }
+	private void agregarPack(Pedido pedido, Linea linea, List<Producto> seleccion) {
+		if (linea.packId() == null)
+			throw new ResponseStatusException(BAD_REQUEST);
+		Pack pack = packs.findByIdAndActivoTrue(linea.packId())
+				.orElseThrow(() -> new ResponseStatusException(CONFLICT));
+		if (!pack.getNombre().equals(linea.pack()) || !pack.productoIds().equals(linea.ids()))
+			throw new ResponseStatusException(CONFLICT);
 
-    private void verificarPrecio(Linea linea, BigDecimal precio) {
-        if (precio.compareTo(linea.precio()) != 0) throw new ResponseStatusException(CONFLICT);
-    }
+		// Redondear el total acumulado 
+		BigDecimal base = BigDecimal.ZERO;
+		BigDecimal anterior = BigDecimal.ZERO;
+		for (Producto p : seleccion) {
+			base = base.add(p.getPrecio());
+			BigDecimal neto = base.multiply(new BigDecimal("0.90")).setScale(2, java.math.RoundingMode.HALF_UP);
+			agregar(pedido, p, linea, neto.subtract(anterior));
+			anterior = neto;
+		}
+		verificarPrecio(linea, anterior);
+	}
 
-    private void agregar(Pedido pedido, Producto p, Linea linea, BigDecimal precio) {
-        if (p.getStock() < linea.cantidad()) throw new ResponseStatusException(CONFLICT);
-        p.setStock(p.getStock() - linea.cantidad());
-        pedido.agregar(p, linea.cantidad(), precio, linea.pack());
-    }
+	private void verificarPrecio(Linea linea, BigDecimal precio) {
+		if (precio.compareTo(linea.precio()) != 0)
+			throw new ResponseStatusException(CONFLICT);
+	}
 
-    public void actualizar(Long id, Pedido.Estado estado) {
-        buscar(id).setEstado(estado);
-    }
+	private void agregar(Pedido pedido, Producto p, Linea linea, BigDecimal precio) {
+		if (p.getStock() < linea.cantidad())
+			throw new ResponseStatusException(CONFLICT);
+		p.setStock(p.getStock() - linea.cantidad());
+		pedido.agregar(p, linea.cantidad(), precio, linea.pack());
+	}
 
-    public void eliminar(Long id) {
-        Pedido pedido = buscar(id);
-        if (pedido.getEstado() == Pedido.Estado.REGISTRADO) {
-            for (DetallePedido d : pedido.getDetalles())
-                productos.bloquear(d.getProductoId()).ifPresent(p -> p.setStock(p.getStock()+d.getCantidad()));
-        }
-        pedidos.delete(pedido);
-    }
+	public void actualizar(Long id, Pedido.Estado estado) {
+		buscar(id).setEstado(estado);
+	}
 
-    private Pedido buscar(Long id) {
-        return pedidos.bloquear(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-    }
+	public void eliminar(Long id) {
+		Pedido pedido = buscar(id);
+		if (pedido.getEstado() == Pedido.Estado.REGISTRADO) {
+			for (DetallePedido d : pedido.getDetalles())
+				productos.bloquear(d.getProductoId()).ifPresent(p -> p.setStock(p.getStock() + d.getCantidad()));
+		}
+		pedidos.delete(pedido);
+	}
+
+	private Pedido buscar(Long id) {
+		return pedidos.bloquear(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+	}
 }

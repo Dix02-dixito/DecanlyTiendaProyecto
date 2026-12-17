@@ -18,12 +18,10 @@
           <button [class.sel]="categoria === c.id" (click)="filtrar(c.id)">{{ c.nombre }}</button>
         }
       </div>
-      <input
-        type="search"
-        aria-label="Buscar fragancia"
-        placeholder="Buscar perfume o marca…"
-        [ngModel]="texto"
-        (ngModelChange)="buscar($event)"
+      <app-buscador
+        ayuda="Buscar perfume, marca o promoción"
+        [texto]="texto"
+        (textoChange)="buscar($event)"
       />
     </div>
     @if (marca || aroma) {

@@ -6,10 +6,13 @@ import { Articulo, armarPacks } from '../../models/articulo';
 import { TiendaService } from '../../services/tienda.service';
 import { PromocionService } from '../../services/promocion.service';
 
+import { BuscadorComponent } from '../../components/buscador/buscador.component';
+import { coincidePack } from '../../components/buscador/busqueda';
+
 @Component({
   selector: 'app-packs',
   standalone: true,
-  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
+  imports: [BuscadorComponent, CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './packs.component.html',
   styleUrl: './packs.component.css',
 })
@@ -17,16 +20,22 @@ export class PacksComponent implements OnInit {
   readonly tienda = inject(TiendaService);
   private api = inject(PromocionService);
   private fb = inject(FormBuilder).nonNullable;
-  private texto = [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(80)];
+  private validadoresTexto = [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(80)];
   form = this.fb.group({
-    nombre: ['', this.texto],
-    ocasion: ['', this.texto],
+    nombre: ['', this.validadoresTexto],
+    ocasion: ['', this.validadoresTexto],
     productoIds: this.fb.array([0, 0, 0].map(() => this.fb.control(0, Validators.min(1)))),
   });
   id?: number;
   editando = false;
   ocupado = false;
   mensaje = '';
+
+  texto = '';
+
+  get filtrados() {
+    return this.tienda.packs.filter((pack) => coincidePack(this.texto, pack));
+  }
 
   ngOnInit() {
     this.tienda.actualizar();

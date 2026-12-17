@@ -9,24 +9,31 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import static org.springframework.http.HttpStatus.*;
 
-@RestController @RequiredArgsConstructor
+@RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/promociones")
 public class PromocionController {
-    private final PromocionService servicio;
+	private final PromocionService servicio;
 
-    @GetMapping
-    public List<Promocion> listar() { return servicio.listar(); }
+	@GetMapping
+	public List<Promocion> listar() {
+		return servicio.listar();
+	}
 
-    @PostMapping @ResponseStatus(CREATED)
-    public Promocion crear(@Valid @RequestBody Datos datos) {
-        return servicio.guardar(null, datos);
-    }
+	@PostMapping
+	@ResponseStatus(CREATED)
+	public Promocion crear(@Valid @RequestBody Datos datos) {
+		return servicio.guardar(null, datos);
+	}
 
-    @PutMapping("/{id}")
-    public Promocion editar(@PathVariable Long id, @Valid @RequestBody Datos datos) {
-        return servicio.guardar(id, datos);
-    }
+	@PutMapping("/{id}")
+	public Promocion editar(@PathVariable Long id, @Valid @RequestBody Datos datos) {
+		return servicio.guardar(id, datos);
+	}
 
-    @DeleteMapping("/{id}") @ResponseStatus(NO_CONTENT)
-    public void eliminar(@PathVariable Long id) { servicio.eliminar(id); }
+	@DeleteMapping("/{id}")
+	@ResponseStatus(NO_CONTENT)
+	public void eliminar(@PathVariable Long id) {
+		servicio.eliminar(id);
+	}
 }
