@@ -13,25 +13,43 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class CatalogoController {
-    private final CatalogoService servicio;
-    @GetMapping("/productos") public List<Producto> listar() { return servicio.listar(); }
-    @GetMapping("/productos/{id}") public Producto obtener(@PathVariable Long id) { return servicio.obtener(id); }
-    @GetMapping("/categorias") public List<Categoria> categorias() { return servicio.categorias(); }
-    @GetMapping("/etiquetas") public List<Etiqueta> etiquetas() { return servicio.etiquetas(); }
+	private final CatalogoService servicio;
 
-    @PostMapping("/productos") @ResponseStatus(HttpStatus.CREATED)
-    public Producto crear(@Valid @RequestBody Datos datos) {
-        return servicio.crear(datos);
-    }
+	@GetMapping("/productos")
+	public List<Producto> listar() {
+		return servicio.listar();
+	}
 
-    @PutMapping("/productos/{id}")
-    public Producto editar(@PathVariable Long id, @Valid @RequestBody Datos datos) {
-        return servicio.editar(id, datos);
-    }
+	@GetMapping("/productos/{id}")
+	public Producto obtener(@PathVariable Long id) {
+		return servicio.obtener(id);
+	}
 
-    @DeleteMapping("/productos/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminar(@PathVariable Long id) {
-        servicio.eliminar(id);
-    }
+	@GetMapping("/categorias")
+	public List<Categoria> categorias() {
+		return servicio.categorias();
+	}
+
+	@GetMapping("/etiquetas")
+	public List<Etiqueta> etiquetas() {
+		return servicio.etiquetas();
+	}
+
+	@PostMapping("/productos")
+	@ResponseStatus(HttpStatus.CREATED)
+	public Producto crear(@Valid @RequestBody Datos datos) {
+		return servicio.crear(datos);
+	}
+
+	@PutMapping("/productos/{id}")
+	public Producto editar(@PathVariable Long id, @Valid @RequestBody Datos datos) {
+		return servicio.editar(id, datos);
+	}
+
+	@DeleteMapping("/productos/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void eliminar(@PathVariable Long id) {
+		servicio.eliminar(id);
+	}
 
 }

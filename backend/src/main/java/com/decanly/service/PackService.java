@@ -32,7 +32,8 @@ public class PackService {
     }
 
     public Vista crear(Datos datos) { return guardar(new Pack(), datos); }
-    public Vista editar(Long id, Datos datos) { return guardar(buscar(id), datos); }
+
+	public Vista editar(Long id, Datos datos) { return guardar(buscar(id), datos); }
 
     public void eliminar(Long id) {
         Pack pack = buscar(id);

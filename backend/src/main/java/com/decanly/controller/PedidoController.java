@@ -9,25 +9,35 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import static org.springframework.http.HttpStatus.*;
 
-@RestController @RequiredArgsConstructor
+@RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/pedidos")
 public class PedidoController {
-    private final PedidoService servicio;
-    public record Cambio(@NotNull Pedido.Estado estado) {}
+	private final PedidoService servicio;
 
-    @GetMapping
-    public List<Pedido> listar() { return servicio.listar(); }
+	public record Cambio(@NotNull Pedido.Estado estado) {
+	}
 
-    @PostMapping @ResponseStatus(CREATED)
-    public Pedido pagar(@Valid @RequestBody PedidoService.Carrito carrito) {
-        return servicio.registrar(carrito);
-    }
+	@GetMapping
+	public List<Pedido> listar() {
+		return servicio.listar();
+	}
 
-    @PutMapping("/{id}") @ResponseStatus(NO_CONTENT)
-    public void editar(@PathVariable Long id, @Valid @RequestBody Cambio cambio) {
-        servicio.actualizar(id, cambio.estado());
-    }
+	@PostMapping
+	@ResponseStatus(CREATED)
+	public Pedido pagar(@Valid @RequestBody PedidoService.Carrito carrito) {
+		return servicio.registrar(carrito);
+	}
 
-    @DeleteMapping("/{id}") @ResponseStatus(NO_CONTENT)
-    public void eliminar(@PathVariable Long id) { servicio.eliminar(id); }
+	@PutMapping("/{id}")
+	@ResponseStatus(NO_CONTENT)
+	public void editar(@PathVariable Long id, @Valid @RequestBody Cambio cambio) {
+		servicio.actualizar(id, cambio.estado());
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(NO_CONTENT)
+	public void eliminar(@PathVariable Long id) {
+		servicio.eliminar(id);
+	}
 }
