@@ -8,10 +8,13 @@ import { PromocionService } from '../../services/promocion.service';
 import { Producto } from '../../models/producto';
 import { Promocion } from '../../models/promocion';
 
+import { BuscadorComponent } from '../../components/buscador/buscador.component';
+import { coincide } from '../../components/buscador/busqueda';
+
 @Component({
   selector: 'app-ofertas',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [BuscadorComponent, FormsModule, RouterLink],
   templateUrl: './ofertas.component.html',
   styleUrl: './ofertas.component.css',
 })
@@ -21,6 +24,15 @@ export class OfertasComponent implements OnInit {
   promociones: Promocion[] = [];
   productos: Producto[] = [];
   promo?: Promocion;
+  texto = '';
+
+  get filtradas() {
+    return this.promociones.filter((promo) => {
+      const p = this.productos.find((p) => p.id === promo.productoId);
+      return coincide(this.texto, promo.nombre, p?.nombre, p?.ficha.marca, promo.porcentaje + '%');
+    });
+  }
+
   private async cargar() {
     [this.productos, this.promociones] = await Promise.all([
       firstValueFrom(this.catalogo.getProductos()),

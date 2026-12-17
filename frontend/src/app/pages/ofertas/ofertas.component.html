@@ -32,13 +32,16 @@
     <button routerLink="/admin/promociones/packs">Gestionar packs →</button>
   </section>
   <h3>Descuentos individuales</h3>
-  <button
-    (click)="promo = { nombre: '', porcentaje: 10, productoId: 0 }"
-    [disabled]="!productos.length"
-  >
-    Nueva promoción
-  </button>
-  @for (p of promociones; track p.id) {
+  <div class="fila">
+    <app-buscador [(texto)]="texto" ayuda="Buscar promoción, perfume o marca" />
+    <button
+      (click)="promo = { nombre: '', porcentaje: 10, productoId: 0 }"
+      [disabled]="!productos.length"
+    >
+      Nueva promoción
+    </button>
+  </div>
+  @for (p of filtradas; track p.id) {
     <div class="fila row">
       <strong>{{ p.nombre }} · {{ p.porcentaje }}%</strong><span>{{ nombre(p.productoId) }}</span>
       <div>
@@ -58,7 +61,7 @@
       </div>
     </div>
   } @empty {
-    <p>No hay promociones activas.</p>
+    <p>{{ texto.trim() ? 'Sin resultados para esta búsqueda.' : 'No hay promociones activas.' }}</p>
   }
 }
 <p role="status">{{ mensaje }}</p>

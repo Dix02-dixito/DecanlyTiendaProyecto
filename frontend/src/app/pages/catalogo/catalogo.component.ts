@@ -1,16 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProductoService } from '../../services/producto.service';
 import { TiendaService } from '../../services/tienda.service';
 import { Opcion } from '../../models/producto';
 import { TarjetaComponent } from '../../components/tarjeta/tarjeta.component';
 
+import { BuscadorComponent } from '../../components/buscador/buscador.component';
+import { coincidePerfume } from '../../components/buscador/busqueda';
+
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [FormsModule, TarjetaComponent],
+  imports: [BuscadorComponent, TarjetaComponent],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css',
 })
@@ -59,7 +61,7 @@ export class CatalogoComponent implements OnInit {
         (!this.categoria || p.categoria.id === this.categoria) &&
         (!this.marca || this.marca === p.ficha.marca) &&
         (!this.aroma || familias[this.aroma]?.includes?.(p.categoria.nombre)) &&
-        (p.nombre + ' ' + p.ficha.marca).toLowerCase().includes(this.texto.trim().toLowerCase()),
+        coincidePerfume(this.texto, p),
     );
   }
   get paginas() {

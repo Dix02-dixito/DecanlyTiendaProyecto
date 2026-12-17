@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  position: relative;
+  width: min(100%, 390px);
+  margin-block: 12px;
+}
+
+svg {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  width: 19px;
+  color: var(--blue);
+  pointer-events: none;
+}
+
+input {
+  width: 100%;
+  padding: 12px 12px 12px 43px;
+  background: var(--ice);
+  border-radius: 24px;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid var(--gold);
+  background: white;
+}

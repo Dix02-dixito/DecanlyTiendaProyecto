@@ -8,11 +8,14 @@
   <section class="bloque">
     <small>Más aromas. Más posibilidades.</small>
     <div class="fila">
-      @if (inicio) {
+      @if (inicio && texto.trim()) {
+        <h2>Packs encontrados</h2>
+      } @else if (inicio) {
         <h2>Juntos, mucho mejor.</h2>
         <a class="ver" routerLink="/promociones">Ver los packs →</a>
       } @else {
         <h1>Promociones</h1>
+        <app-buscador [(texto)]="texto" ayuda="Buscar pack, ocasión o perfume" />
       }
     </div>
     @if (!inicio) {
@@ -22,7 +25,7 @@
       </p>
     }
     <div class="grid packs">
-      @for (a of inicio ? tienda.packs.slice(0, 4) : tienda.packs; track a.clave) {
+      @for (a of visibles; track a.clave) {
         <article>
           <div class="trio">
             @for (p of a.productos; track p.id) {
@@ -51,7 +54,9 @@
           </button>
         </article>
       } @empty {
-        <p>Por ahora no hay packs disponibles.</p>
+        <p>
+          {{ texto.trim() ? 'No se encontraron packs.' : 'Por ahora no hay packs disponibles.' }}
+        </p>
       }
     </div>
   </section>

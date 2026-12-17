@@ -4,10 +4,13 @@ import { ProductoService } from '../../services/producto.service';
 import { TiendaService } from '../../services/tienda.service';
 import { Producto } from '../../models/producto';
 
+import { BuscadorComponent } from '../../components/buscador/buscador.component';
+import { coincidePerfume } from '../../components/buscador/busqueda';
+
 @Component({
   selector: 'app-perfumes',
   standalone: true,
-  imports: [RouterLink],
+  imports: [BuscadorComponent, RouterLink],
   templateUrl: './perfumes.component.html',
   styleUrl: './perfumes.component.css',
 })
@@ -15,6 +18,12 @@ export class PerfumesComponent implements OnInit {
   private api = inject(ProductoService);
   private tienda = inject(TiendaService);
   productos: Producto[] = [];
+  texto = '';
+
+  get filtrados() {
+    return this.productos.filter((p) => coincidePerfume(this.texto, p));
+  }
+
   ocupado = false;
   mensaje = '';
   ngOnInit() {
